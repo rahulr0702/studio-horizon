@@ -87,6 +87,22 @@ class AcquisitionConfig:
     NORMALIZE_AUDIO_CODEC: str = os.getenv("HORIZON_NORMALIZE_AUDIO_CODEC", "aac")
     NORMALIZE_CONTAINER: str = os.getenv("HORIZON_NORMALIZE_CONTAINER", "mp4")
 
+    # Pixel format for normalised output (max compatibility)
+    NORMALIZE_PIXEL_FORMAT: str = os.getenv("HORIZON_NORMALIZE_PIX_FMT", "yuv420p")
+
+    # Video encoding quality
+    NORMALIZE_VIDEO_PRESET: str = os.getenv("HORIZON_NORMALIZE_PRESET", "fast")
+    NORMALIZE_VIDEO_CRF: int = _env_int("HORIZON_NORMALIZE_CRF", 18)
+
+    # Encoder hardware strategy (future: nvenc, cuda, vaapi)
+    ENCODER_STRATEGY: str = os.getenv("HORIZON_ENCODER_STRATEGY", "software")
+
+    # Normalisation timeout (default 30 minutes)
+    NORMALIZE_TIMEOUT_SECONDS: int = _env_int("HORIZON_NORMALIZE_TIMEOUT", 1800)
+
+    # Audio extraction timeout (default 10 minutes)
+    AUDIO_EXTRACT_TIMEOUT_SECONDS: int = _env_int("HORIZON_AUDIO_EXTRACT_TIMEOUT", 600)
+
     # ── Thumbnail ──────────────────────────────────────────────────────────────
     THUMBNAIL_TIMESTAMP_OFFSET: float = _env_float("HORIZON_THUMBNAIL_OFFSET", 5.0)
     THUMBNAIL_WIDTH: int = _env_int("HORIZON_THUMBNAIL_WIDTH", 1280)

@@ -1,0 +1,5 @@
+# clip_detection_engine — Core dependencies
+# Most dependencies are shared with the rest of the STUDIO-Horizon pipeline.
+# This file documents the specific needs of this module.
+
+pydantic>=2.0,<3.0

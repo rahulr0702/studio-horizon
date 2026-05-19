@@ -1,23 +1,24 @@
 """
 normalizers/media_normalizer.py
 
-Normalises downloaded media into the standard pipeline format:
-  - Container: MP4
-  - Video codec: H.264 (libx264)
-  - Audio codec: AAC
-  - Audio channels: stereo (2)
-  - Audio sample rate: 44100 Hz
+Public facade for media normalisation.
 
-Normalisation is skipped if the file already meets all requirements,
-avoiding an unnecessary re-encode and preserving quality.
+This file provides the backward-compatible public API consumed by entrypoint.py.
+All internal complexity (profile detection, stream-copy decisions, FFmpeg
+command construction, timing instrumentation) is delegated to:
 
-FFmpeg is invoked as a subprocess. No video data is loaded into RAM.
+  - profile_detector.py       — media-profile analysis
+  - ffmpeg_command_builder.py — FFmpeg command construction
+  - normalization_pipeline.py — orchestration
+
+Usage (unchanged):
+    from .normalizers.media_normalizer import normalise_media, extract_audio_track
 """
 
 from __future__ import annotations
 
 import subprocess
-import shutil
+import time
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Optional
@@ -25,7 +26,7 @@ from typing import Optional
 from ..config import AcquisitionConfig, default_config
 from ..exceptions.acquisition_errors import FFmpegError, NormalizationError
 from ..logging_config import get_logger
-from ..metadata.extractor import probe_media, extract_video_info, extract_audio_info
+from .normalization_pipeline import NormalizationPipeline
 
 logger = get_logger("normalizers.media")
 
@@ -44,25 +45,17 @@ def needs_normalisation(
 ) -> bool:
     """
     Returns True if the file does not already meet pipeline requirements.
+
+    Delegates to profile_detector for comprehensive analysis.
     Fast check — does not re-encode.
     """
+    from .profile_detector import detect_profile
+
     try:
-        probe = probe_media(video_path, ffprobe_bin)
-        video = extract_video_info(probe)
-        audio = extract_audio_info(probe)
+        profile = detect_profile(video_path, config, ffprobe_bin)
+        return not profile.is_fully_compliant
     except Exception:
         return True  # If we can't probe, assume normalisation is needed
-
-    video_ok = video.codec.lower() in ("h264", "avc")
-    audio_ok = (
-        audio is not None
-        and audio.codec.lower() in ("aac",)
-        and audio.channels == config.NORMALIZE_TARGET_AUDIO_CHANNELS
-        and audio.sample_rate == config.NORMALIZE_TARGET_AUDIO_SAMPLE_RATE
-    )
-    container_ok = video_path.suffix.lower() == ".mp4"
-
-    return not (video_ok and audio_ok and container_ok)
 
 
 def normalise_media(
@@ -73,6 +66,9 @@ def normalise_media(
 ) -> NormalisationResult:
     """
     Normalise media to the standard pipeline format.
+
+    Delegates to NormalizationPipeline for intelligent decision-making
+    (stream copy vs selective transcode vs full transcode).
 
     Args:
         input_path: Source media file.
@@ -86,97 +82,14 @@ def normalise_media(
     Raises:
         NormalizationError: If FFmpeg fails.
     """
-    if not force and not needs_normalisation(input_path, config, config.FFPROBE_BINARY):
-        logger.info(
-            f"Normalisation not required, using original: {input_path.name}",
-            extra={"stage": "normalise"},
-        )
-        # Symlink or copy — use copy for safety across filesystems
-        if input_path.resolve() != output_path.resolve():
-            output_path.parent.mkdir(parents=True, exist_ok=True)
-            shutil.copy2(str(input_path), str(output_path))
-        return NormalisationResult(was_required=False, output_path=output_path)
+    pipeline = NormalizationPipeline(config)
+    result = pipeline.run(input_path, output_path, force=force)
 
-    output_path.parent.mkdir(parents=True, exist_ok=True)
-    temp_output = output_path.parent / f"{output_path.stem}_temp.mp4"
-
-    # Build FFmpeg command
-    cmd = [
-        config.FFMPEG_BINARY,
-        "-y",
-        "-i", str(input_path),
-        # Video
-        "-c:v", config.NORMALIZE_VIDEO_CODEC,
-        "-preset", "fast",
-        "-crf", "18",               # visually lossless
-        "-movflags", "+faststart",  # web-optimised MP4 (moov atom at front)
-        "-pix_fmt", "yuv420p",      # maximum compatibility
-    ]
-
-    # FPS normalisation (if configured)
-    if config.NORMALIZE_TARGET_FPS > 0:
-        cmd += ["-r", str(config.NORMALIZE_TARGET_FPS)]
-
-    cmd += [
-        # Audio
-        "-c:a", config.NORMALIZE_AUDIO_CODEC,
-        "-ac", str(config.NORMALIZE_TARGET_AUDIO_CHANNELS),
-        "-ar", str(config.NORMALIZE_TARGET_AUDIO_SAMPLE_RATE),
-        # Logging
-        "-loglevel", config.FFMPEG_LOG_LEVEL,
-        str(temp_output),
-    ]
-
-    logger.info(
-        f"Normalising: {input_path.name} → {output_path.name}",
-        extra={"stage": "normalise"},
+    return NormalisationResult(
+        was_required=result.was_required,
+        output_path=result.output_path,
+        error=result.error,
     )
-
-    try:
-        print("\nFFMPEG COMMAND:")
-        print(cmd)
-
-        result = subprocess.run(
-            cmd,
-            capture_output=True,
-            text=True,
-            timeout=1800
-        )
-
-        print("\nFFMPEG STDERR:")
-        print(result.stderr)
-    except subprocess.TimeoutExpired as exc:
-        _safe_unlink(temp_output)
-        raise NormalizationError(
-            f"FFmpeg normalisation timed out after 30 minutes: {input_path}"
-        ) from exc
-
-    if result.returncode != 0:
-        _safe_unlink(temp_output)
-        raise FFmpegError(
-            f"FFmpeg normalisation failed for {input_path.name}",
-            returncode=result.returncode,
-            stderr=result.stderr,
-        )
-
-    if not temp_output.exists() or temp_output.stat().st_size == 0:
-        raise NormalizationError(
-            f"FFmpeg produced an empty output file for {input_path.name}"
-        )
-
-    # Atomic rename from temp → final
-    # Windows can briefly lock files after FFmpeg exits
-    if output_path.exists():
-        output_path.unlink()
-
-    shutil.move(str(temp_output), str(output_path))
-
-    logger.info(
-        f"Normalisation complete: {output_path.name}",
-        extra={"stage": "normalise"},
-    )
-
-    return NormalisationResult(was_required=True, output_path=output_path)
 
 
 def extract_audio_track(
@@ -210,11 +123,20 @@ def extract_audio_track(
         extra={"stage": "audio_extract"},
     )
 
+    t0 = time.monotonic()
+
     try:
-        result = subprocess.run(cmd, capture_output=True, text=True, timeout=600)
+        result = subprocess.run(
+            cmd,
+            capture_output=True,
+            text=True,
+            timeout=config.AUDIO_EXTRACT_TIMEOUT_SECONDS,
+        )
     except subprocess.TimeoutExpired as exc:
         _safe_unlink(output_path)
         raise FFmpegError("Audio extraction timed out") from exc
+
+    elapsed_ms = (time.monotonic() - t0) * 1000
 
     if result.returncode != 0:
         _safe_unlink(output_path)
@@ -228,8 +150,12 @@ def extract_audio_track(
         raise FFmpegError("Audio extraction produced an empty file")
 
     logger.info(
-        f"Audio track extracted: {output_path.name}",
-        extra={"stage": "audio_extract"},
+        f"Audio track extracted: {output_path.name} "
+        f"({elapsed_ms:.0f}ms)",
+        extra={
+            "stage": "audio_extract",
+            "duration_ms": round(elapsed_ms, 1),
+        },
     )
     return output_path
 

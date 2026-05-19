@@ -88,7 +88,7 @@ class TranscriptionConfig:
     TEMPERATURE: tuple = (0.0, 0.2, 0.4, 0.6, 0.8, 1.0)
 
     # Minimum segment length to include (seconds)
-    MIN_SEGMENT_DURATION: float = _env_float("HORIZON_MIN_SEGMENT_DURATION", 0.1)
+    MIN_SEGMENT_DURATION: float = _env_float("HORIZON_MIN_SEGMENT_DURATION", 0.35)
 
     # ── Timeout ────────────────────────────────────────────────────────────────
     # Max wall-clock time per transcription (seconds). 0 = no limit.

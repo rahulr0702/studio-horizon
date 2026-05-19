@@ -457,6 +457,132 @@ class TestEventBus:
         assert "video_id" in serialised
 
 
+# ── JSON Export ─────────────────────────────────────────────────────────────────
+
+class TestJSONExport:
+
+    def _make_transcript(self, segments=None):
+        from services.transcription_engine.contracts.transcript_contracts import (
+            TranscriptResult, TranscriptSegment
+        )
+        if segments is None:
+            segments = [
+                TranscriptSegment(
+                    segment_id="s1", index=0, start=0.5, end=3.0,
+                    text="Hello world this is a test",
+                ),
+            ]
+        return TranscriptResult(
+            transcript_id="t1", video_id="v1", duration_seconds=10.0,
+            language="en", model_name="base", segments=segments,
+        )
+
+    def test_to_json_string_is_valid(self):
+        import json
+        from services.transcription_engine.formatting.transcript_formatter import (
+            to_json_string
+        )
+        t = self._make_transcript()
+        raw = to_json_string(t)
+        parsed = json.loads(raw)
+        assert parsed["transcript_id"] == "t1"
+        assert parsed["video_id"] == "v1"
+        assert parsed["language"] == "en"
+        assert len(parsed["segments"]) == 1
+
+    def test_to_json_string_deterministic(self):
+        from services.transcription_engine.formatting.transcript_formatter import (
+            to_json_string
+        )
+        t = self._make_transcript()
+        assert to_json_string(t) == to_json_string(t)
+
+    def test_save_json_writes_valid_file(self, tmp_path):
+        from services.transcription_engine.formatting.transcript_formatter import save_json
+        t = self._make_transcript()
+        out = tmp_path / "transcript.json"
+        result = save_json(t, out)
+        assert result.exists()
+        content = result.read_text(encoding="utf-8")
+        import json
+        parsed = json.loads(content)
+        assert parsed["transcript_id"] == "t1"
+        assert parsed["segments"][0]["text"] == "Hello world this is a test"
+
+    def test_save_json_creates_parent_dirs(self, tmp_path):
+        from services.transcription_engine.formatting.transcript_formatter import save_json
+        t = self._make_transcript()
+        deep = tmp_path / "a" / "b" / "c" / "out.json"
+        result = save_json(t, deep)
+        assert result.exists()
+        assert result.parent.exists()
+
+    def test_save_srt_creates_parent_dirs(self, tmp_path):
+        from services.transcription_engine.formatting.srt_generator import save_srt
+        t = self._make_transcript()
+        deep = tmp_path / "a" / "b" / "c" / "out.srt"
+        result = save_srt(t, deep)
+        assert result.exists()
+
+    def test_save_vtt_creates_parent_dirs(self, tmp_path):
+        from services.transcription_engine.formatting.vtt_generator import save_vtt
+        t = self._make_transcript()
+        deep = tmp_path / "a" / "b" / "c" / "out.vtt"
+        result = save_vtt(t, deep)
+        assert result.exists()
+
+    def test_load_json_roundtrip(self, tmp_path):
+        from services.transcription_engine.formatting.transcript_formatter import (
+            save_json, load_json
+        )
+        t = self._make_transcript()
+        out = tmp_path / "roundtrip.json"
+        save_json(t, out)
+        loaded = load_json(out)
+        assert loaded.transcript_id == "t1"
+        assert loaded.segments[0].text == "Hello world this is a test"
+
+    def test_entrypoint_export_no_name_shadow(self, tmp_path):
+        """
+        CRITICAL: Verify that the boolean flag names in _write_outputs
+        do NOT shadow the imported function names save_json/save_srt/save_vtt.
+        This test reproduces the 'bool' object is not callable bug scenario.
+        """
+        from services.transcription_engine.entrypoint import _write_outputs
+        from services.transcription_engine.config import TranscriptionConfig
+
+        t = self._make_transcript()
+        config = TranscriptionConfig()
+        config.TRANSCRIPT_DIR = tmp_path
+
+        # This must NOT raise 'bool' object is not callable
+        _write_outputs(
+            transcript=t,
+            config=config,
+            save_json_file=True,
+            save_srt_file=True,
+            save_vtt_file=True,
+        )
+
+        assert (tmp_path / "v1.json").exists()
+        assert (tmp_path / "v1.srt").exists()
+        assert (tmp_path / "v1.vtt").exists()
+
+    def test_entrypoint_export_skips_when_flag_false(self, tmp_path):
+        from services.transcription_engine.entrypoint import _write_outputs
+        from services.transcription_engine.config import TranscriptionConfig
+
+        t = self._make_transcript()
+        config = TranscriptionConfig()
+        config.TRANSCRIPT_DIR = tmp_path
+
+        _write_outputs(t, config, save_json_file=False, save_srt_file=False, save_vtt_file=False)
+
+        assert not (tmp_path / "v1.json").exists()
+        assert not (tmp_path / "v1.srt").exists()
+        assert not (tmp_path / "v1.vtt").exists()
+
+
 # ── Entrypoint integration (fully mocked) ──────────────────────────────────────
 
 class TestEntrypoint:

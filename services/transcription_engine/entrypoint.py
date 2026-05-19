@@ -137,9 +137,9 @@ def transcribe(
     _write_outputs(
         transcript=transcript,
         config=config,
-        save_json=save_json_file,
-        save_srt=save_srt_file,
-        save_vtt=save_vtt_file,
+        save_json_file=save_json_file,
+        save_srt_file=save_srt_file,
+        save_vtt_file=save_vtt_file,
     )
 
     elapsed = time.monotonic() - start
@@ -160,42 +160,112 @@ def transcribe(
 def _write_outputs(
     transcript: TranscriptResult,
     config: TranscriptionConfig,
-    save_json: bool,
-    save_srt: bool,
-    save_vtt: bool,
+    save_json_file: bool,
+    save_srt_file: bool,
+    save_vtt_file: bool,
 ) -> None:
     """
     Write output files to TRANSCRIPT_DIR.
     All write failures are logged but never propagate — the TranscriptResult
     object is the authoritative output, not the files.
     Files are a convenience for external tools and re-processing.
+
+    CRITICAL: Boolean parameter names MUST NOT shadow imported function names
+    (save_json, save_srt, save_vtt) to avoid 'bool' object is not callable.
     """
     base = config.TRANSCRIPT_DIR / transcript.video_id
     video_id = transcript.video_id
 
-    if save_json:
+    if save_json_file:
+        export_start = time.monotonic()
+        path = base.with_suffix(".json")
         try:
-            save_json(transcript, base.with_suffix(".json"))
+            save_json(transcript, path)
+            elapsed = time.monotonic() - export_start
+            logger.info(
+                f"JSON transcript exported: {path.name} "
+                f"({transcript.segment_count} segs, {elapsed*1000:.1f}ms)",
+                extra={
+                    "video_id": video_id,
+                    "stage": "output",
+                    "export_format": "json",
+                    "export_path": str(path),
+                    "export_duration_ms": round(elapsed * 1000, 1),
+                    "export_success": True,
+                },
+            )
         except Exception as exc:
+            elapsed = time.monotonic() - export_start
             logger.error(
                 f"Failed to write JSON transcript: {exc}",
-                extra={"video_id": video_id, "stage": "output"},
+                extra={
+                    "video_id": video_id,
+                    "stage": "output",
+                    "export_format": "json",
+                    "export_path": str(path),
+                    "export_duration_ms": round(elapsed * 1000, 1),
+                    "export_success": False,
+                },
             )
 
-    if save_srt:
+    if save_srt_file:
+        export_start = time.monotonic()
+        path = base.with_suffix(".srt")
         try:
-            save_srt(transcript, base.with_suffix(".srt"))
+            save_srt(transcript, path)
+            elapsed = time.monotonic() - export_start
+            logger.info(
+                f"SRT exported: {path.name} ({elapsed*1000:.1f}ms)",
+                extra={
+                    "video_id": video_id,
+                    "stage": "output",
+                    "export_format": "srt",
+                    "export_path": str(path),
+                    "export_duration_ms": round(elapsed * 1000, 1),
+                    "export_success": True,
+                },
+            )
         except Exception as exc:
+            elapsed = time.monotonic() - export_start
             logger.error(
                 f"Failed to write SRT: {exc}",
-                extra={"video_id": video_id, "stage": "output"},
+                extra={
+                    "video_id": video_id,
+                    "stage": "output",
+                    "export_format": "srt",
+                    "export_path": str(path),
+                    "export_duration_ms": round(elapsed * 1000, 1),
+                    "export_success": False,
+                },
             )
 
-    if save_vtt:
+    if save_vtt_file:
+        export_start = time.monotonic()
+        path = base.with_suffix(".vtt")
         try:
-            save_vtt(transcript, base.with_suffix(".vtt"))
+            save_vtt(transcript, path)
+            elapsed = time.monotonic() - export_start
+            logger.info(
+                f"VTT exported: {path.name} ({elapsed*1000:.1f}ms)",
+                extra={
+                    "video_id": video_id,
+                    "stage": "output",
+                    "export_format": "vtt",
+                    "export_path": str(path),
+                    "export_duration_ms": round(elapsed * 1000, 1),
+                    "export_success": True,
+                },
+            )
         except Exception as exc:
+            elapsed = time.monotonic() - export_start
             logger.error(
                 f"Failed to write VTT: {exc}",
-                extra={"video_id": video_id, "stage": "output"},
+                extra={
+                    "video_id": video_id,
+                    "stage": "output",
+                    "export_format": "vtt",
+                    "export_path": str(path),
+                    "export_duration_ms": round(elapsed * 1000, 1),
+                    "export_success": False,
+                },
             )

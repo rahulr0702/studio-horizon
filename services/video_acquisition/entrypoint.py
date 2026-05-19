@@ -95,6 +95,7 @@ def acquire_from_youtube(
     """
     video_id = str(uuid.uuid4())
     start_time = time.monotonic()
+    stage_times: dict[str, float] = {}
 
     logger.info(
         f"Starting acquisition",
@@ -126,12 +127,14 @@ def acquire_from_youtube(
         extra={"video_id": video_id, "stage": "download"},
     )
 
+    t0 = time.monotonic()
     download_result = download_youtube_video(
         url=normalised_url,
         output_dir=config.MEDIA_DIR,
         config=config,
         video_id=video_id,
     )
+    stage_times["download_ms"] = (time.monotonic() - t0) * 1000
 
     if not download_result.success or not download_result.video_path:
         logger.error(
@@ -149,7 +152,9 @@ def acquire_from_youtube(
     tracker.register(video_id, raw_video_path)
 
     # ── Stage 3: Media Integrity Validation ────────────────────────────────────
+    t0 = time.monotonic()
     validation = validate_media_file(raw_video_path, config.FFPROBE_BINARY)
+    stage_times["validation_ms"] = (time.monotonic() - t0) * 1000
     if not validation.is_valid:
         logger.error(
             f"Media validation failed: {validation.error}",
@@ -163,6 +168,7 @@ def acquire_from_youtube(
         )
 
     # ── Stage 4: Metadata Extraction ───────────────────────────────────────────
+    t0 = time.monotonic()
     try:
         probe = probe_media(raw_video_path, config.FFPROBE_BINARY)
         video_info = extract_video_info(probe)
@@ -180,12 +186,15 @@ def acquire_from_youtube(
             source_type=SourceType.YOUTUBE,
             error=str(exc),
         )
+    else:
+        stage_times["metadata_ms"] = (time.monotonic() - t0) * 1000
 
     title = download_result.title or probe_title or "untitled"
     original_resolution = video_info.resolution
 
     # ── Stage 5: Media Normalisation ───────────────────────────────────────────
     normalised_path = config.MEDIA_DIR / f"{video_id}_normalised.mp4"
+    t0 = time.monotonic()
 
     try:
         norm_result = normalise_media(
@@ -204,6 +213,8 @@ def acquire_from_youtube(
             source_type=SourceType.YOUTUBE,
             error=str(exc),
         )
+    else:
+        stage_times["normalise_ms"] = (time.monotonic() - t0) * 1000
 
     # Re-probe after normalisation to get accurate final metadata
     try:
@@ -226,6 +237,7 @@ def acquire_from_youtube(
     audio_path: Optional[Path] = None
     if extract_audio and validation.has_audio:
         audio_path = config.AUDIO_DIR / f"{video_id}.wav"
+        t0 = time.monotonic()
         try:
             extract_audio_track(norm_result.output_path, audio_path, config)
         except AcquisitionError as exc:
@@ -234,10 +246,13 @@ def acquire_from_youtube(
                 extra={"video_id": video_id, "stage": "audio_extract"},
             )
             audio_path = None  # Non-fatal — transcription can fall back to video
+        else:
+            stage_times["audio_extract_ms"] = (time.monotonic() - t0) * 1000
 
     # ── Stage 7: Thumbnail Generation ─────────────────────────────────────────
     thumbnail_path: Optional[Path] = None
     thumb_output = config.THUMBNAIL_DIR / f"{video_id}.jpg"
+    t0 = time.monotonic()
 
     try:
         extract_thumbnail(
@@ -254,6 +269,8 @@ def acquire_from_youtube(
             f"Thumbnail extraction failed (non-fatal): {exc}",
             extra={"video_id": video_id, "stage": "thumbnail"},
         )
+    else:
+        stage_times["thumbnail_ms"] = (time.monotonic() - t0) * 1000
 
     # ── Stage 8: Assemble MediaObject ──────────────────────────────────────────
     elapsed = time.monotonic() - start_time
@@ -275,12 +292,23 @@ def acquire_from_youtube(
         download_duration_seconds=elapsed,
     )
 
+    stage_times["total_ms"] = round((time.monotonic() - start_time) * 1000, 1)
+
     logger.info(
         f"Acquisition complete: {title!r} "
         f"[{final_video_info.resolution}] "
         f"{duration:.0f}s "
         f"(pipeline took {elapsed:.1f}s)",
-        extra={"video_id": video_id, "stage": "complete"},
+        extra={
+            "video_id": video_id,
+            "stage": "complete",
+            "pipeline_duration_ms": stage_times["total_ms"],
+            "stage_timing_ms": stage_times,
+            "was_normalized": norm_result.was_required,
+            "output_size_mb": round(
+                norm_result.output_path.stat().st_size / (1024 * 1024), 1
+            ),
+        },
     )
 
     return media_obj
@@ -309,6 +337,7 @@ def acquire_from_local(
     """
     video_id = str(uuid.uuid4())
     start_time = time.monotonic()
+    stage_times: dict[str, float] = {}
 
     logger.info(
         f"Starting local acquisition: {file_path.name}",
@@ -330,7 +359,9 @@ def acquire_from_local(
     display_title = title or file_path.stem
 
     # Validate
+    t0 = time.monotonic()
     validation = validate_media_file(file_path, config.FFPROBE_BINARY)
+    stage_times["validation_ms"] = (time.monotonic() - t0) * 1000
     if not validation.is_valid:
         return _failed_media_object(
             video_id=video_id,
@@ -339,6 +370,7 @@ def acquire_from_local(
         )
 
     # Metadata
+    t0 = time.monotonic()
     try:
         probe = probe_media(file_path, config.FFPROBE_BINARY)
         video_info = extract_video_info(probe)
@@ -350,11 +382,14 @@ def acquire_from_local(
             source_type=SourceType.LOCAL,
             error=str(exc),
         )
+    else:
+        stage_times["metadata_ms"] = (time.monotonic() - t0) * 1000
 
     original_resolution = video_info.resolution
 
     # Normalise
     normalised_path = config.MEDIA_DIR / f"{video_id}_normalised.mp4"
+    t0 = time.monotonic()
     try:
         norm_result = normalise_media(file_path, normalised_path, config)
     except AcquisitionError as exc:
@@ -363,6 +398,8 @@ def acquire_from_local(
             source_type=SourceType.LOCAL,
             error=str(exc),
         )
+    else:
+        stage_times["normalise_ms"] = (time.monotonic() - t0) * 1000
 
     # Re-probe
     try:
@@ -377,14 +414,18 @@ def acquire_from_local(
     audio_path: Optional[Path] = None
     if extract_audio and validation.has_audio:
         audio_path = config.AUDIO_DIR / f"{video_id}.wav"
+        t0 = time.monotonic()
         try:
             extract_audio_track(norm_result.output_path, audio_path, config)
         except AcquisitionError:
             audio_path = None
+        else:
+            stage_times["audio_extract_ms"] = (time.monotonic() - t0) * 1000
 
     # Thumbnail
     thumbnail_path: Optional[Path] = None
     thumb_output = config.THUMBNAIL_DIR / f"{video_id}.jpg"
+    t0 = time.monotonic()
     try:
         extract_thumbnail(
             video_path=norm_result.output_path,
@@ -397,8 +438,28 @@ def acquire_from_local(
         thumbnail_path = thumb_output
     except AcquisitionError:
         pass
+    else:
+        stage_times["thumbnail_ms"] = (time.monotonic() - t0) * 1000
 
     elapsed = time.monotonic() - start_time
+    stage_times["total_ms"] = round(elapsed * 1000, 1)
+
+    logger.info(
+        f"Local acquisition complete: {display_title!r} "
+        f"[{final_video_info.resolution}] "
+        f"{duration:.0f}s "
+        f"(pipeline took {elapsed:.1f}s)",
+        extra={
+            "video_id": video_id,
+            "stage": "complete",
+            "pipeline_duration_ms": stage_times.get("total_ms", 0),
+            "stage_timing_ms": stage_times,
+            "was_normalized": norm_result.was_required,
+            "output_size_mb": round(
+                norm_result.output_path.stat().st_size / (1024 * 1024), 1
+            ),
+        },
+    )
 
     return MediaObject(
         video_id=video_id,

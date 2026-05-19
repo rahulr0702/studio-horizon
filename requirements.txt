@@ -1,0 +1,22 @@
+# Studio Horizon — Core Dependencies
+
+# ── Core ───────────────────────────────────────────────────────────────────────
+pydantic>=2.6,<3.0
+
+# ── Video Acquisition ─────────────────────────────────────────────────────────
+yt-dlp>=2024.1.0
+
+# ── Transcription Engine ──────────────────────────────────────────────────────
+faster-whisper>=1.0.0
+ctranslate2>=4.0.0
+numpy>=1.26.0
+av>=11.0.0
+
+# ── Dev / Testing ─────────────────────────────────────────────────────────────
+pytest>=8.0
+pytest-cov>=4.0
+pytest-mock>=3.12
+
+# ── Future Optional Dependencies ──────────────────────────────────────────────
+# aiofiles>=23.0
+# anyio>=4.0

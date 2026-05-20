@@ -1,0 +1,193 @@
+# ═══════════════════════════════════════════════════════════════════════════
+# STUDIO-Horizon — Production Docker Compose Stack
+#
+# Services:
+#   api        — FastAPI server (REST endpoints, health checks, metrics)
+#   worker     — Celery worker (pipeline execution: acquisition → export)
+#   redis      — Message broker + result backend for Celery
+#   postgres   — Persistent job, artifact, and metadata storage
+#   prometheus — Metrics collection and alerting
+#   grafana    — Metrics visualization dashboards
+#
+# Usage:
+#   docker compose up -d                              # Start all services
+#   docker compose up -d --scale worker=3             # Scale workers
+#   docker compose logs -f                            # Follow all logs
+#   docker compose down -v                            # Tear down + volumes
+# ═══════════════════════════════════════════════════════════════════════════
+
+version: "3.9"
+
+x-logging: &default-logging
+  driver: "json-file"
+  options:
+    max-size: "10m"
+    max-file: "3"
+
+x-app-env: &app-env
+  HORIZON_DATABASE_URL: "postgresql://${POSTGRES_USER:-horizon}:${POSTGRES_PASSWORD:-horizon}@postgres:5432/${POSTGRES_DB:-studiohorizon}"
+  HORIZON_CELERY_BROKER_URL: "redis://redis:6379/0"
+  HORIZON_CELERY_RESULT_BACKEND: "redis://redis:6379/1"
+  HORIZON_STORAGE_BASE: "/data"
+  HORIZON_CELERY_DEFAULT_QUEUE: "horizon.default"
+  HORIZON_API_HOST: "0.0.0.0"
+  HORIZON_API_PORT: "8000"
+  HORIZON_API_CORS_ORIGINS: "*"
+  HORIZON_TELEMETRY_ENABLED: "${TELEMETRY_ENABLED:-true}"
+  HORIZON_OTEL_SERVICE_NAME: "studio-horizon"
+  HORIZON_OTEL_ENDPOINT: "${OTEL_ENDPOINT:-}"
+  HORIZON_QUEUE_ACQUISITION: "horizon.acquisition"
+  HORIZON_QUEUE_NORMALIZATION: "horizon.normalization"
+  HORIZON_QUEUE_TRANSCRIPTION: "horizon.transcription"
+  HORIZON_QUEUE_CLIP_DETECTION: "horizon.clip_detection"
+  HORIZON_QUEUE_RENDERING: "horizon.rendering"
+  HORIZON_QUEUE_EXPORT: "horizon.export"
+  HORIZON_GPU_WORKER_ENABLED: "${GPU_WORKER_ENABLED:-false}"
+  HORIZON_CELERY_TASK_ACKS_LATE: "true"
+  HORIZON_CELERY_TASK_REJECT_ON_WORKER_LOST: "true"
+  HORIZON_CELERY_SOFT_TIME_LIMIT: "3600"
+  HORIZON_CELERY_TIME_LIMIT: "3900"
+  HORIZON_CELERY_MAX_RETRIES: "3"
+  HORIZON_CACHE_ENABLED: "true"
+  HORIZON_DATABASE_ECHO: "${DATABASE_ECHO:-false}"
+
+services:
+
+  # ── Redis ────────────────────────────────────────────────────────────
+  redis:
+    image: redis:7-alpine
+    command:
+      - "redis-server"
+      - "--appendonly"
+      - "yes"
+      - "--save"
+      - "60"
+      - "1"
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+      start_period: 5s
+    restart: unless-stopped
+    logging: *default-logging
+
+  # ── PostgreSQL ───────────────────────────────────────────────────────
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: "${POSTGRES_DB:-studiohorizon}"
+      POSTGRES_USER: "${POSTGRES_USER:-horizon}"
+      POSTGRES_PASSWORD: "${POSTGRES_PASSWORD:-horizon}"
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-horizon} -d ${POSTGRES_DB:-studiohorizon}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
+    restart: unless-stopped
+    logging: *default-logging
+
+  # ── FastAPI Server ───────────────────────────────────────────────────
+  api:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile
+    command: ["python", "run_api.py"]
+    ports:
+      - "${API_PORT:-8000}:8000"
+    environment:
+      <<: *app-env
+    volumes:
+      - horizon_data:/data
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; exit(0 if urllib.request.urlopen('http://localhost:8000/api/v1/health/live').status == 200 else 1)"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+    restart: unless-stopped
+    logging: *default-logging
+
+  # ── Celery Worker ────────────────────────────────────────────────────
+  worker:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile
+    command: ["python", "worker_main.py", "--concurrency", "${WORKER_CONCURRENCY:-4}", "--loglevel", "${WORKER_LOG_LEVEL:-INFO}", "--without-heartbeat", "--without-gossip", "--without-mingle"]
+    environment:
+      <<: *app-env
+    volumes:
+      - horizon_data:/data
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    restart: unless-stopped
+    logging: *default-logging
+
+  # ── Prometheus ───────────────────────────────────────────────────────
+  prometheus:
+    image: prom/prometheus:v2.52.0
+    command:
+      - "--config.file=/etc/prometheus/prometheus.yml"
+      - "--storage.tsdb.path=/prometheus"
+      - "--web.console.libraries=/etc/prometheus/console_libraries"
+      - "--web.console.templates=/etc/prometheus/consoles"
+      - "--web.enable-lifecycle"
+    ports:
+      - "${PROMETHEUS_PORT:-9090}:9090"
+    volumes:
+      - ./prometheus:/etc/prometheus:ro
+      - prometheus_data:/prometheus
+    depends_on:
+      api:
+        condition: service_started
+    restart: unless-stopped
+    logging: *default-logging
+
+  # ── Grafana ──────────────────────────────────────────────────────────
+  grafana:
+    image: grafana/grafana:10.4.2
+    environment:
+      GF_SECURITY_ADMIN_USER: "${GRAFANA_USER:-admin}"
+      GF_SECURITY_ADMIN_PASSWORD: "${GRAFANA_PASSWORD:-admin}"
+      GF_INSTALL_PLUGINS: ""
+      GF_AUTH_ANONYMOUS_ENABLED: "false"
+    ports:
+      - "${GRAFANA_PORT:-3000}:3000"
+    volumes:
+      - ./grafana/datasources:/etc/grafana/provisioning/datasources:ro
+      - ./grafana/dashboards:/etc/grafana/provisioning/dashboards:ro
+      - grafana_data:/var/lib/grafana
+    depends_on:
+      prometheus:
+        condition: service_started
+    restart: unless-stopped
+    logging: *default-logging
+
+volumes:
+  postgres_data:
+    driver: local
+  redis_data:
+    driver: local
+  prometheus_data:
+    driver: local
+  grafana_data:
+    driver: local
+  horizon_data:
+    driver: local

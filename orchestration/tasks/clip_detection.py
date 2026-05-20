@@ -95,6 +95,24 @@ def detect_clips_task(
 
         duration_ms = (time.monotonic() - start) * 1000
 
+        default_storage_logger.info(
+            "Clip detection complete — dispatching rendering",
+            extra={
+                "video_id": video_id,
+                "clip_count": len(collection.clips),
+                "candidates_saved": saved,
+                "top_score": collection.clips[0].engagement_score if collection.clips else 0.0,
+                "duration_ms": round(duration_ms, 1),
+                "next_stage": "rendering",
+            },
+        )
+
+        # Dispatch rendering via artifact reference (clip IDs persisted in DB)
+        from orchestration.tasks.rendering import render_clips as _next
+
+        default_job_tracker.transition(video_id, "rendering")
+        _next.delay(video_id=video_id)
+
         return {
             "success": True,
             "video_id": video_id,

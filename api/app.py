@@ -30,6 +30,7 @@ from .routers.health import health_router
 from .routers.jobs import jobs_router
 from .routers.clips import clips_router
 from .routers.artifacts import artifacts_router
+from .routers.metrics import metrics_router
 
 
 def create_app(
@@ -86,6 +87,7 @@ def _add_routers(app: FastAPI) -> None:
     app.include_router(jobs_router)
     app.include_router(clips_router)
     app.include_router(artifacts_router)
+    app.include_router(metrics_router)
 
 
 def _add_lifecycle(app: FastAPI) -> None:

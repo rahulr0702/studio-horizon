@@ -1,0 +1,21 @@
+# ═══════════════════════════════════════════════════════════════════════════
+# STUDIO-Horizon — Grafana Datasource Provisioning
+#
+# Automatically configures Prometheus as the default datasource
+# on Grafana startup. No manual setup required.
+# ═══════════════════════════════════════════════════════════════════════════
+
+apiVersion: 1
+
+datasources:
+  - name: Prometheus
+    type: prometheus
+    access: proxy
+    url: http://prometheus:9090
+    isDefault: true
+    editable: false
+    uid: prometheus_horizon
+    jsonData:
+      httpMethod: POST
+      timeInterval: 15s
+      prometheusType: Prometheus

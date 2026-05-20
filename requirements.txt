@@ -32,4 +32,4 @@ redis>=5.1.0
 # ── Future Optional Dependencies ──────────────────────────────────────────────
 # aiofiles>=23.0
 # anyio>=4.0
-# psycopg2-binary>=2.9    # PostgreSQL driver (prod only)
+psycopg2-binary>=2.9    # PostgreSQL driver (prod only)

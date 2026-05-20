@@ -1,0 +1,437 @@
+{
+  "__inputs": [],
+  "__requires": [],
+  "title": "STUDIO-Horizon — Infrastructure Overview",
+  "description": "Production observability dashboard for the STUDIO-Horizon distributed AI media pipeline. Tracks task throughput, pipeline stage durations, worker health, HTTP latency, and system resource usage.",
+  "uid": "studio-horizon-overview",
+  "version": 1,
+  "timezone": "browser",
+  "editable": true,
+  "gnetId": null,
+  "graphTooltip": 0,
+  "style": "dark",
+  "tags": ["studio-horizon", "infrastructure"],
+  "panels": [
+    {
+      "title": "Pipeline Throughput",
+      "description": "Rate of pipeline stage completions per second",
+      "type": "timeseries",
+      "gridPos": {"h": 8, "w": 12, "x": 0, "y": 0},
+      "targets": [
+        {
+          "expr": "rate(horizon_pipeline_stage_success_total[5m])",
+          "legendFormat": "{{stage}}",
+          "interval": "15s"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "ops",
+          "min": 0,
+          "custom": {
+            "drawStyle": "line",
+            "lineInterpolation": "smooth",
+            "barAlignment": 0,
+            "fillOpacity": 20,
+            "pointSize": 0
+          }
+        }
+      }
+    },
+    {
+      "title": "Failure Rate",
+      "description": "Pipeline stage failures per second",
+      "type": "timeseries",
+      "gridPos": {"h": 8, "w": 12, "x": 12, "y": 0},
+      "targets": [
+        {
+          "expr": "rate(horizon_pipeline_stage_failure_total[5m])",
+          "legendFormat": "{{stage}} — {{error_type}}",
+          "interval": "15s"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "ops",
+          "min": 0,
+          "color": {"mode": "palette-classic"},
+          "custom": {
+            "drawStyle": "line",
+            "lineInterpolation": "smooth",
+            "fillOpacity": 20
+          }
+        }
+      }
+    },
+    {
+      "title": "Pipeline Stage Duration (p95)",
+      "description": "95th percentile pipeline stage duration in seconds",
+      "type": "timeseries",
+      "gridPos": {"h": 8, "w": 12, "x": 0, "y": 8},
+      "targets": [
+        {
+          "expr": "histogram_quantile(0.95, sum(rate(horizon_pipeline_stage_duration_seconds_bucket[10m])) by (le, stage))",
+          "legendFormat": "p95 {{stage}}",
+          "interval": "30s"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "min": 0,
+          "custom": {
+            "drawStyle": "line",
+            "lineInterpolation": "smooth",
+            "fillOpacity": 15
+          }
+        }
+      }
+    },
+    {
+      "title": "Render Duration by Profile",
+      "description": "95th percentile render duration per export profile",
+      "type": "timeseries",
+      "gridPos": {"h": 8, "w": 12, "x": 12, "y": 8},
+      "targets": [
+        {
+          "expr": "histogram_quantile(0.95, sum(rate(horizon_render_duration_seconds_bucket[10m])) by (le, profile))",
+          "legendFormat": "p95 {{profile}}",
+          "interval": "30s"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "min": 0,
+          "custom": {
+            "drawStyle": "line",
+            "lineInterpolation": "smooth",
+            "fillOpacity": 15
+          }
+        }
+      }
+    },
+    {
+      "title": "HTTP Request Latency (p50 / p95 / p99)",
+      "description": "Response latency percentiles for the FastAPI HTTP endpoint",
+      "type": "timeseries",
+      "gridPos": {"h": 8, "w": 12, "x": 0, "y": 16},
+      "targets": [
+        {
+          "expr": "histogram_quantile(0.50, sum(rate(horizon_http_request_duration_seconds_bucket[5m])) by (le))",
+          "legendFormat": "p50",
+          "interval": "15s"
+        },
+        {
+          "expr": "histogram_quantile(0.95, sum(rate(horizon_http_request_duration_seconds_bucket[5m])) by (le))",
+          "legendFormat": "p95",
+          "interval": "15s"
+        },
+        {
+          "expr": "histogram_quantile(0.99, sum(rate(horizon_http_request_duration_seconds_bucket[5m])) by (le))",
+          "legendFormat": "p99",
+          "interval": "15s"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "min": 0,
+          "custom": {
+            "drawStyle": "line",
+            "lineInterpolation": "smooth",
+            "fillOpacity": 10
+          }
+        }
+      }
+    },
+    {
+      "title": "HTTP Requests / Second",
+      "description": "Request rate by HTTP method and status code",
+      "type": "timeseries",
+      "gridPos": {"h": 8, "w": 12, "x": 12, "y": 16},
+      "targets": [
+        {
+          "expr": "rate(horizon_http_requests_total[5m])",
+          "legendFormat": "{{method}} {{status_code}}",
+          "interval": "15s"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "reqps",
+          "min": 0,
+          "custom": {
+            "drawStyle": "line",
+            "lineInterpolation": "smooth",
+            "fillOpacity": 20
+          }
+        }
+      }
+    },
+    {
+      "title": "Render Output Size",
+      "description": "Average rendered clip output size in bytes (rate-based)",
+      "type": "timeseries",
+      "gridPos": {"h": 8, "w": 12, "x": 0, "y": 24},
+      "targets": [
+        {
+          "expr": "rate(horizon_render_output_bytes_sum[10m]) / rate(horizon_render_output_bytes_count[10m])",
+          "legendFormat": "avg {{profile}}",
+          "interval": "30s"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "bytes",
+          "min": 0,
+          "custom": {
+            "drawStyle": "line",
+            "lineInterpolation": "smooth",
+            "fillOpacity": 20
+          }
+        }
+      }
+    },
+    {
+      "title": "Cache Hit Ratio",
+      "description": "Percentage of cache requests that resulted in a hit",
+      "type": "timeseries",
+      "gridPos": {"h": 8, "w": 12, "x": 12, "y": 24},
+      "targets": [
+        {
+          "expr": "rate(horizon_cache_hits_total[5m]) / (rate(horizon_cache_hits_total[5m]) + rate(horizon_cache_misses_total[5m])) * 100",
+          "legendFormat": "hit ratio",
+          "interval": "15s"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "min": 0,
+          "max": 100,
+          "custom": {
+            "drawStyle": "line",
+            "lineInterpolation": "smooth",
+            "fillOpacity": 30
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {"color": "red",     "value": null},
+              {"color": "orange",  "value": 50},
+              {"color": "yellow",  "value": 75},
+              {"color": "green",   "value": 90}
+            ]
+          }
+        }
+      }
+    },
+    {
+      "title": "Artifact Registrations",
+      "description": "Rate of artifact registrations by type",
+      "type": "timeseries",
+      "gridPos": {"h": 8, "w": 12, "x": 0, "y": 32},
+      "targets": [
+        {
+          "expr": "rate(horizon_artifact_registered_total[5m])",
+          "legendFormat": "{{artifact_type}}",
+          "interval": "15s"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "ops",
+          "min": 0,
+          "custom": {
+            "drawStyle": "line",
+            "lineInterpolation": "smooth",
+            "fillOpacity": 20
+          }
+        }
+      }
+    },
+    {
+      "title": "Task Retries",
+      "description": "Rate of task retries by task name",
+      "type": "timeseries",
+      "gridPos": {"h": 8, "w": 12, "x": 12, "y": 32},
+      "targets": [
+        {
+          "expr": "rate(horizon_task_retries_total[5m])",
+          "legendFormat": "{{task_name}}",
+          "interval": "15s"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "ops",
+          "min": 0,
+          "custom": {
+            "drawStyle": "line",
+            "lineInterpolation": "smooth",
+            "fillOpacity": 20
+          },
+          "color": {
+            "mode": "palette-classic"
+          }
+        }
+      }
+    },
+    {
+      "title": "Active Tasks (Current)",
+      "description": "Number of tasks currently executing per stage",
+      "type": "stat",
+      "gridPos": {"h": 6, "w": 6, "x": 0, "y": 40},
+      "targets": [
+        {
+          "expr": "sum(horizon_task_running) by (stage)",
+          "legendFormat": "{{stage}}",
+          "interval": "15s"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "min": 0,
+          "custom": {
+            "displayMode": "list",
+            "showPoints": "never"
+          }
+        }
+      },
+      "options": {
+        "colorMode": "value",
+        "graphMode": "area",
+        "justifyMode": "auto",
+        "orientation": "auto",
+        "reduceOptions": {
+          "values": false,
+          "calcs": ["lastNotNull"]
+        }
+      }
+    },
+    {
+      "title": "Export Success / Failure",
+      "description": "Total export success and failure counts per profile",
+      "type": "stat",
+      "gridPos": {"h": 6, "w": 6, "x": 6, "y": 40},
+      "targets": [
+        {
+          "expr": "sum(horizon_export_success_total) by (profile)",
+          "legendFormat": "success {{profile}}",
+          "interval": "15s"
+        },
+        {
+          "expr": "sum(horizon_export_failure_total) by (profile)",
+          "legendFormat": "failure {{profile}}",
+          "interval": "15s"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "min": 0,
+          "custom": {
+            "displayMode": "list"
+          }
+        }
+      },
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "reduceOptions": {
+          "values": false,
+          "calcs": ["lastNotNull"]
+        }
+      }
+    },
+    {
+      "title": "Render Success Rate",
+      "description": "Percentage of renders that succeeded per profile",
+      "type": "gauge",
+      "gridPos": {"h": 6, "w": 6, "x": 12, "y": 40},
+      "targets": [
+        {
+          "expr": "sum(horizon_render_success_total) by (profile) / (sum(horizon_render_success_total) by (profile) + sum(horizon_render_failure_total) by (profile)) * 100",
+          "legendFormat": "{{profile}}",
+          "interval": "30s"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "min": 0,
+          "max": 100,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {"color": "red",     "value": null},
+              {"color": "orange",  "value": 80},
+              {"color": "green",   "value": 95}
+            ]
+          }
+        }
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "calcs": ["lastNotNull"]
+        },
+        "showThresholdLabels": false,
+        "showThresholdMarkers": true
+      }
+    },
+    {
+      "title": "Pipeline Stage Summary (Last 24h)",
+      "description": "Aggregate counts of pipeline completions by stage",
+      "type": "table",
+      "gridPos": {"h": 8, "w": 12, "x": 0, "y": 46},
+      "targets": [
+        {
+          "expr": "sum(increase(horizon_pipeline_stage_success_total[24h])) by (stage)",
+          "format": "table",
+          "instant": true,
+          "legendFormat": "",
+          "interval": "1m"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "align": "auto"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "showHeader": true,
+        "sortBy": [
+          {
+            "displayName": "Value",
+            "desc": true
+          }
+        ]
+      },
+      "transformations": [
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {},
+            "indexByName": {},
+            "renameByName": {
+              "stage": "Pipeline Stage",
+              "Value": "Completions (24h)"
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "schemaVersion": 38,
+  "time": {
+    "from": "now-6h",
+    "to": "now"
+  },
+  "refresh": "30s"
+}

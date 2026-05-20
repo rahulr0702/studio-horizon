@@ -1,10 +1,14 @@
 """
 api/middleware/timing.py
 
-Request timing middleware.
+Request timing middleware with Prometheus metrics recording.
 
-Records the execution duration of every HTTP request and adds
-X-Duration-MS header to the response.
+Records:
+  - X-Duration-MS response header (milliseconds)
+  - horizon_http_request_duration_seconds histogram
+  - horizon_http_requests_total counter
+  - horizon_http_errors_total counter (4xx/5xx)
+  - Structured log for slow requests (>5s)
 """
 
 from __future__ import annotations
@@ -17,6 +21,11 @@ from starlette.requests import Request
 from starlette.responses import Response
 from starlette.types import ASGIApp
 
+from infrastructure.observability.metrics_registry import (
+    http_request_duration_seconds,
+    http_requests_total,
+    http_errors_total,
+)
 from infrastructure.observability.storage_logger import (
     default_storage_logger,
 )
@@ -24,10 +33,7 @@ from infrastructure.observability.storage_logger import (
 
 class TimingMiddleware(BaseHTTPMiddleware):
     """
-    Middleware that records request duration.
-
-    Adds X-Duration-MS response header (in milliseconds).
-    Logs requests that exceed the slow threshold.
+    Middleware that records request duration, metrics, and slow-request logs.
     """
 
     def __init__(self, app: ASGIApp, slow_request_ms: float = 5000.0) -> None:
@@ -40,19 +46,57 @@ class TimingMiddleware(BaseHTTPMiddleware):
         call_next: Callable[[Request], Awaitable[Response]],
     ) -> Response:
         start = time.monotonic()
-        response = await call_next(request)
-        duration_ms = (time.monotonic() - start) * 1000
+        method = request.method
+        path = str(request.url.path)
 
+        try:
+            response = await call_next(request)
+        except Exception as exc:
+            duration_ms = (time.monotonic() - start) * 1000
+            elapsed = duration_ms / 1000
+
+            http_request_duration_seconds.labels(
+                method=method, path=path, status_code="500",
+            ).observe(elapsed)
+            http_requests_total.labels(
+                method=method, path=path, status_code="500",
+            ).inc()
+            http_errors_total.labels(
+                method=method, path=path, status_code="500",
+            ).inc()
+
+            raise
+
+        duration_ms = (time.monotonic() - start) * 1000
+        elapsed = duration_ms / 1000
+        status_code = str(response.status_code)
+
+        # Record Prometheus metrics
+        http_request_duration_seconds.labels(
+            method=method, path=path, status_code=status_code,
+        ).observe(elapsed)
+        http_requests_total.labels(
+            method=method, path=path, status_code=status_code,
+        ).inc()
+
+        # Record error metrics for 4xx/5xx
+        if response.status_code >= 400:
+            http_errors_total.labels(
+                method=method, path=path, status_code=status_code,
+            ).inc()
+
+        # Add duration header
         response.headers["X-Duration-MS"] = str(round(duration_ms, 1))
 
+        # Log slow requests
         if duration_ms > self.slow_request_ms:
             request_id = getattr(request.state, "request_id", "unknown")
             default_storage_logger.warning(
                 "Slow API request",
                 extra={
                     "request_id": request_id,
-                    "method": request.method,
-                    "path": str(request.url.path),
+                    "method": method,
+                    "path": path,
                     "duration_ms": round(duration_ms, 1),
                     "status_code": response.status_code,
                 },

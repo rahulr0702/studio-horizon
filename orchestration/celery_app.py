@@ -71,7 +71,25 @@ def create_celery_app(
     # ── Autodiscover tasks in the orchestration.tasks package ──────────────
     app.autodiscover_tasks(["orchestration.tasks"])
 
+    # ── Wire Celery observability signals ────────────────────────────────
+    _wire_observability(app)
+
     return app
+
+
+def _wire_observability(app: Celery) -> None:
+    """Wire observability instrumentation into the Celery app."""
+    try:
+        from infrastructure.observability.celery_instrumentation import (
+            instrument_celery,
+        )
+        instrument_celery(app)
+    except Exception:
+        # Observability is non-critical — never block app startup
+        import logging
+        logging.getLogger("infrastructure.observability").exception(
+            "Failed to wire Celery instrumentation"
+        )
 
 
 def _build_queue_config() -> list:

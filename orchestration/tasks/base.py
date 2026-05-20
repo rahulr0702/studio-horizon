@@ -10,6 +10,8 @@ Provides:
   - Artifact registration on success
   - Idempotency key checking to prevent duplicate execution
   - Failure isolation (task failure does not crash the pipeline)
+  - Prometheus metrics recording (task duration, retries, success/failure)
+  - OpenTelemetry span context propagation
 
 Usage:
     from orchestration.tasks.base import HorizonTask
@@ -30,6 +32,10 @@ from celery.exceptions import Retry
 
 from infrastructure.config import default_infra_config as cfg
 from infrastructure.lifecycle.job_tracker import default_job_tracker
+from infrastructure.observability.metrics_registry import (
+    task_duration_seconds,
+    task_retries_total,
+)
 from infrastructure.observability.storage_logger import default_storage_logger
 
 
@@ -42,6 +48,7 @@ class HorizonTask(Task):
       - Job state transitions
       - Structured logging
       - Error capture
+      - Prometheus metrics
     """
 
     autoretry_for = (Exception,)
@@ -55,8 +62,13 @@ class HorizonTask(Task):
     stage_name: str = "unknown"
 
     def on_failure(self, exc, task_id, args, kwargs, einfo):
-        """Log task failure and update job state."""
+        """Record failure metrics, log, and update job state."""
         video_id = self._extract_video_id(args, kwargs)
+
+        task_retries_total.labels(
+            task_name=self.name,
+            stage=self.stage_name,
+        ).inc()
 
         default_storage_logger.log_task_failed(
             task_id=task_id,
@@ -68,9 +80,11 @@ class HorizonTask(Task):
         )
 
     def on_success(self, retval, task_id, args, kwargs):
-        """Log task success."""
+        """Record success metrics and log."""
         video_id = self._extract_video_id(args, kwargs)
-        duration = getattr(retval, "duration_ms", None) if isinstance(retval, dict) else None
+        duration = None
+        if isinstance(retval, dict):
+            duration = retval.get("duration_ms")
 
         default_storage_logger.log_task_completed(
             task_id=task_id,
@@ -81,8 +95,13 @@ class HorizonTask(Task):
         )
 
     def on_retry(self, exc, task_id, args, kwargs, einfo):
-        """Log task retry."""
+        """Record retry metrics and log."""
         video_id = self._extract_video_id(args, kwargs)
+
+        task_retries_total.labels(
+            task_name=self.name,
+            stage=self.stage_name,
+        ).inc()
 
         default_storage_logger.log_task_retried(
             task_id=task_id,

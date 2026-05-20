@@ -71,9 +71,8 @@ class Repository:
                 echo=config.DATABASE_ECHO,
             )
 
-        # Initialize tables if using embedded SQLite
-        if "sqlite" in config.DATABASE_URL:
-            init_db(self._engine)
+        # Initialize tables on first use (idempotent — safe for all backends)
+        init_db(self._engine)
 
         self._session_factory = sessionmaker(
             bind=self._engine,

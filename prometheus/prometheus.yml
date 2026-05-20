@@ -1,0 +1,63 @@
+# ═══════════════════════════════════════════════════════════════════════════
+# STUDIO-Horizon — Prometheus Scrape Configuration
+#
+# Scrapes metrics from:
+#   - FastAPI /api/v1/metrics endpoint
+#   - (Future) Celery worker metrics endpoint
+#   - (Future) Node exporter for host-level metrics
+# ═══════════════════════════════════════════════════════════════════════════
+
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+  scrape_timeout: 10s
+
+  # Labels applied to all time-series in this Prometheus instance
+  external_labels:
+    monitor: "studio-horizon"
+    environment: "${PROMETHEUS_ENVIRONMENT:-production}"
+
+# Alerting configuration (template — configure alertmanager when deployed)
+alerting:
+  alertmanagers:
+    - static_configs:
+        - targets: []
+
+# Rule files (future: add alert rules at /etc/prometheus/rules/*.yml)
+rule_files: []
+
+scrape_configs:
+
+  # ── API Server Metrics ──────────────────────────────────────────────
+  - job_name: "studio-horizon-api"
+    metrics_path: "/api/v1/metrics"
+    scheme: "http"
+    static_configs:
+      - targets:
+          - "api:8000"
+        labels:
+          service: "api"
+          component: "fastapi"
+
+  # ── Celery Worker Metrics (future) ──────────────────────────────────
+  # When Celery worker metrics endpoint is implemented, add:
+  # - job_name: "studio-horizon-worker"
+  #   metrics_path: "/metrics"
+  #   static_configs:
+  #     - targets:
+  #         - "worker:8001"
+  #       labels:
+  #         service: "worker"
+  #         component: "celery"
+
+  # ── Redis Metrics (via redis_exporter, future) ──────────────────────
+  # - job_name: "redis"
+  #   static_configs:
+  #     - targets:
+  #         - "redis-exporter:9121"
+
+  # ── PostgreSQL Metrics (via postgres_exporter, future) ──────────────
+  # - job_name: "postgresql"
+  #   static_configs:
+  #     - targets:
+  #         - "postgres-exporter:9187"

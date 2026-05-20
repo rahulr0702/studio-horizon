@@ -1,0 +1,80 @@
+# ── Python ─────────────────────────────────────────────────────────────────
+__pycache__/
+*.py[cod]
+*.egg-info/
+*.egg
+dist/
+build/
+.eggs/
+*.whl
+*.manifest
+*.spec
+*.so
+
+# ── Virtual environments ────────────────────────────────────────────────────
+.venv/
+venv/
+env/
+.venv_*/
+venv_*/
+
+# ── IDE / Editors ───────────────────────────────────────────────────────────
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
+
+# ── Testing ─────────────────────────────────────────────────────────────────
+.pytest_cache/
+.coverage
+.coverage.*
+*.cover
+htmlcov/
+coverage.xml
+.pytest_cache/
+
+# ── Environment ─────────────────────────────────────────────────────────────
+.env
+!.env.example
+*.env.local
+*.env.production
+
+# ── Docker ──────────────────────────────────────────────────────────────────
+.docker/
+docker-compose.override.yml
+
+# ── Infrastructure Data (local) ─────────────────────────────────────────────
+/data/
+/logs/
+/tmp/
+
+# ── Studio Horizon Storage (local runs) ─────────────────────────────────────
+/rendered_clips/
+/exports/
+/transcripts/
+/thumbnails/
+/media/
+/normalized/
+/audio/
+/metadata/
+/clip_candidates/
+
+# ── Logs ────────────────────────────────────────────────────────────────────
+*.log
+*.log.*
+/logs/
+/log/
+
+# ── Database ────────────────────────────────────────────────────────────────
+*.db
+*.db-*
+*.sqlite
+*.sqlite3
+
+# ── OS ──────────────────────────────────────────────────────────────────────
+.DS_Store
+Thumbs.db
+desktop.ini

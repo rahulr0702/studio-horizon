@@ -68,7 +68,7 @@ ALLOWED_TRANSITIONS: dict[str, set[str]] = {
         JOB_STATE_FAILED,
     },
     JOB_STATE_CLIP_DETECTING: {
-        JOB_STATE_COMPLETED, JOB_STATE_FAILED,
+        JOB_STATE_RENDERING, JOB_STATE_COMPLETED, JOB_STATE_FAILED,
     },
     JOB_STATE_RENDERING: {
         JOB_STATE_EXPORTING, JOB_STATE_FAILED,
@@ -266,6 +266,38 @@ class JobTracker:
     ) -> list[Any]:
         """Retrieve clip candidates for a video."""
         return self._repo.get_clip_candidates(video_id=video_id, limit=limit)
+
+    def complete_job_stage(
+        self,
+        video_id: str,
+        stage: str,
+        success: bool,
+        error: str | None = None,
+        metrics: dict[str, Any] | None = None,
+    ) -> bool:
+        """
+        Mark a pipeline stage as completed or failed.
+
+        On success: logs completion with stage metrics.
+        On failure: transitions job to failed state.
+
+        This does not automatically advance the job state machine —
+        callers should use transition() separately to move to the
+        next pipeline stage when appropriate.
+        """
+        if success:
+            self._logger.info(
+                f"Pipeline stage completed",
+                extra={
+                    "video_id": video_id,
+                    "stage": stage,
+                    "success": True,
+                    "metrics": metrics or {},
+                },
+            )
+            return True
+
+        return self.fail(video_id, error or f"Stage {stage} failed")
 
 
 # Module-level default

@@ -33,10 +33,18 @@ from celery.signals import (
     task_prerun,
     task_received,
     task_retry,
-    worker_heartbeat,
     worker_init,
     worker_shutdown,
 )
+
+# worker_heartbeat was removed from celery.signals in Celery >= 5.4
+# Gracefully degrade the heartbeat handler when the signal is unavailable
+try:
+    from celery.signals import worker_heartbeat
+    _HAS_HEARTBEAT_SIGNAL = True
+except ImportError:
+    worker_heartbeat = None
+    _HAS_HEARTBEAT_SIGNAL = False
 
 from infrastructure.observability.storage_logger import default_storage_logger
 
@@ -62,7 +70,13 @@ def instrument_celery(app: Celery) -> None:
     _wire_task_retry()
     _wire_task_failure()
     _wire_task_received()
-    _wire_worker_heartbeat()
+    if _HAS_HEARTBEAT_SIGNAL:
+        _wire_worker_heartbeat()
+    else:
+        default_storage_logger.info(
+            "worker_heartbeat signal unavailable in Celery>=5.4 — "
+            "heartbeat metric disabled"
+        )
     _wire_worker_init()
     _wire_worker_shutdown()
 
@@ -202,12 +216,12 @@ def _wire_task_received() -> None:
 
 
 def _wire_worker_heartbeat() -> None:
-    @worker_heartbeat.connect
+    """Update worker heartbeat metric via manual signal connection."""
     def _on_worker_heartbeat(**kwargs: Any) -> None:
-        """Update worker heartbeat metric."""
         worker_hostname_seconds.labels(
             worker_hostname=_get_hostname(),
         ).set(time.time())
+    worker_heartbeat.connect(_on_worker_heartbeat)
 
 
 # Separate reference to avoid closure over the metric instance

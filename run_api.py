@@ -80,14 +80,9 @@ def main(argv: list[str] | None = None) -> int:
     cfg.ensure_directories()
 
     # Initialize database tables on startup
-    import asyncio
-
-    async def _init() -> None:
-        engine = create_db_engine()
-        await init_db(engine)
-        await engine.dispose()
-
-    asyncio.run(_init())
+    engine = create_db_engine(cfg.DATABASE_URL, echo=cfg.DATABASE_ECHO)
+    init_db(engine)
+    engine.dispose()
 
     # Initialize observability infrastructure
     from infrastructure.observability import init_observability

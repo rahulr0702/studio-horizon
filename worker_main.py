@@ -101,9 +101,8 @@ def main(argv: list[str] | None = None) -> int:
     cfg.ensure_directories()
 
     # Initialize database tables (idempotent)
-    engine = create_db_engine()
-    import asyncio
-    asyncio.run(init_db(engine))
+    engine = create_db_engine(cfg.DATABASE_URL, echo=cfg.DATABASE_ECHO)
+    init_db(engine)
     engine.dispose()
 
     from orchestration.celery_app import default_celery_app as app

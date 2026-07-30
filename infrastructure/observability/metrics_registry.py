@@ -90,7 +90,8 @@ def _create_histogram(
     labelnames: tuple[str, ...] = (),
     buckets: tuple[float, ...] = (),
 ) -> _PromHistogram | _NoopMetric:
-    kwargs: dict[str, Any] = {"name": name, "description": description, "labelnames": list(labelnames)}
+    kwargs: dict[str, Any] = {"name": name, "documentation": description, "labelnames": list(labelnames)}
+
     if _PROMETHEUS_AVAILABLE and _PromHistogram is not None:
         if buckets:
             kwargs["buckets"] = buckets

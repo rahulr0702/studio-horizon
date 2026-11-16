@@ -66,6 +66,8 @@ def add_error_handlers(app: FastAPI) -> None:
                 message=str(exc.detail),
                 request_id=request_id,
             ),
+            # Preserve Retry-After, WWW-Authenticate etc. set by the route.
+            headers=getattr(exc, "headers", None),
         )
 
     @app.exception_handler(Exception)

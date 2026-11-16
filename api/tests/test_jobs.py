@@ -27,15 +27,15 @@ class TestJobEndpoints:
         })
         assert response.status_code == 422
 
-    def test_submit_local_job(self, client: TestClient):
+    def test_submit_local_job_disabled_by_default(self, client: TestClient):
+        # Server-path submission is an arbitrary-file-read primitive and must
+        # be refused unless an operator explicitly enables it.
         response = client.post("/api/v1/jobs", json={
             "source_type": "local",
             "local_file_path": "/tmp/test.mp4",
         })
-        assert response.status_code == 201
-        data = response.json()
-        assert "job_id" in data
-        assert data["status"] == "queued"
+        assert response.status_code == 403
+        assert "Upload the video" in response.text
 
     def test_submit_invalid_source_type(self, client: TestClient):
         response = client.post("/api/v1/jobs", json={

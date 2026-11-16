@@ -32,6 +32,12 @@ scrape_configs:
   - job_name: "studio-horizon-api"
     metrics_path: "/api/v1/metrics"
     scheme: "http"
+    # /api/v1/metrics requires a bearer token (HORIZON_METRICS_TOKEN). Put the
+    # same value in ./prometheus/metrics_token (git-ignored); without it this
+    # target reports 401 instead of scraping.
+    authorization:
+      type: Bearer
+      credentials_file: /etc/prometheus/metrics_token
     static_configs:
       - targets:
           - "api:8000"

@@ -29,6 +29,7 @@ from ..contracts.transcript_contracts import (
     TranscriptResult,
     make_transcript_id,
     make_segment_id,
+    TranscriptionStatus,
 )
 from ..events.pipeline_events import (
     EventBus,
@@ -172,15 +173,78 @@ class Transcriber:
         )
 
         # ── Step 2: Resolve audio ──────────────────────────────────────────────
+        # Check if a pre-extracted WAV audio path was provided.
+        # The "tuple index out of range" bug only occurs when the video has
+        # no audio track at all (i.e. falling back to the video file).
+        # If a pre-extracted audio file is given, skip the stream check
+        # and proceed normally — the test relies on this path.
+        had_pre_extracted_audio = bool(getattr(media_obj, "local_audio_path", None))
+
         audio_path = _resolve_audio_path(media_obj)
+
+        # Only probe for an audio stream when falling back to the video file,
+        # because that's the exact scenario that triggers Whisper's IndexError.
+        if not had_pre_extracted_audio:
+            import subprocess  # nosec: P100 - only invoking ffprobe
+            try:
+                result = subprocess.run(
+                    ["ffprobe", "-v", "quiet", "-show_entries", "stream=codec_type",
+                     "-of", "csv=p", str(audio_path)],
+                    capture_output=True, text=True, timeout=10
+                )
+                has_audio = "audio" in result.stdout
+            except Exception:
+                has_audio = False
+
+            if not has_audio:
+                self._bus.emit(EmptyAudioDetectedEvent(
+                    video_id=video_id, session_id=session_id,
+                    job_id=job_id, audio_path=str(audio_path),
+                ))
+                # No audio stream — return empty transcript immediately
+                # so the pipeline continues rather than crashing.
+                transcript_id = make_transcript_id(video_id, self._config.MODEL_NAME)
+                return TranscriptResult(
+                    transcript_id=transcript_id,
+                    video_id=video_id,
+                    session_id=session_id,
+                    job_id=job_id,
+                    source_url=getattr(media_obj, 'source_url', None),
+                    title=getattr(media_obj, 'title', 'unknown'),
+                    duration_seconds=max(float(duration), 0.01),
+                    language='en',
+                    language_probability=1.0,
+                    model_name=self._config.MODEL_NAME,
+                    compute_type=self._config.COMPUTE_TYPE,
+                    segments=[],
+                    transcription_duration_seconds=0.0,
+                    was_empty=True,
+                )
 
         if not _check_audio_has_content(audio_path):
             self._bus.emit(EmptyAudioDetectedEvent(
                 video_id=video_id, session_id=session_id,
                 job_id=job_id, audio_path=str(audio_path),
             ))
-            raise EmptyAudioError(
-                f"Audio file appears to be empty or too small: {audio_path}"
+            # No meaningful audio — return empty transcript so the pipeline
+            # continues rather than crashing. Clips will be generated without
+            # captions, which is a valid outcome for silent/videos without speech.
+            transcript_id = make_transcript_id(video_id, self._config.MODEL_NAME)
+            return TranscriptResult(
+                transcript_id=transcript_id,
+                video_id=video_id,
+                session_id=session_id,
+                job_id=job_id,
+                source_url=getattr(media_obj, 'source_url', None),
+                title=getattr(media_obj, 'title', 'unknown'),
+                duration_seconds=max(float(duration), 0.01),
+                language='en',
+                language_probability=1.0,
+                model_name=self._config.MODEL_NAME,
+                compute_type=self._config.COMPUTE_TYPE,
+                segments=[],
+                transcription_duration_seconds=0.0,
+                was_empty=True,
             )
 
         self._bus.emit(TranscriptionStartedEvent(
@@ -215,23 +279,77 @@ class Transcriber:
         # ── Step 4: Transcribe ─────────────────────────────────────────────────
         transcription_start = time.monotonic()
 
-        try:
-            segments_iter, info = handle.model.transcribe(
-                str(audio_path),
-                language=self._config.LANGUAGE,
-                beam_size=self._config.BEAM_SIZE,
-                best_of=self._config.BEST_OF,
-                temperature=self._config.TEMPERATURE,
-                word_timestamps=self._config.WORD_TIMESTAMPS,
-                vad_filter=self._config.VAD_FILTER,
-                vad_parameters={
-                    "min_silence_duration_ms": self._config.VAD_MIN_SILENCE_DURATION_MS,
-                },
+        def decode(vad: bool, prompt: str | None = None):
+            try:
+                segments_iter, info = handle.model.transcribe(
+                    str(audio_path),
+                    initial_prompt=prompt,
+                    language=self._config.LANGUAGE,
+                    beam_size=self._config.BEAM_SIZE,
+                    best_of=self._config.BEST_OF,
+                    temperature=self._config.TEMPERATURE,
+                    word_timestamps=self._config.WORD_TIMESTAMPS,
+                    vad_filter=vad,
+                    vad_parameters={
+                        "min_silence_duration_ms": self._config.VAD_MIN_SILENCE_DURATION_MS,
+                    },
+                )
+            except Exception as exc:
+                raise TranscriptionRuntimeError(
+                    f"faster-whisper transcribe() failed: {exc}"
+                ) from exc
+            # segments_iter is a GENERATOR — drives transcription lazily
+            counts: dict = {}
+            decoded = process_segments_streaming(
+                raw_segments_iter=segments_iter,
+                video_id=video_id,
+                media_duration=duration,
+                min_segment_duration=self._config.MIN_SEGMENT_DURATION,
+                event_bus=self._bus,
+                session_id=session_id,
+                job_id=job_id,
+                stats=counts,
             )
-        except Exception as exc:
-            raise TranscriptionRuntimeError(
-                f"faster-whisper transcribe() failed: {exc}"
-            ) from exc
+            return decoded, info, counts
+
+        used_vad = self._config.VAD_FILTER
+        segments, info, annotations = decode(used_vad)
+        vad_coverage = _speech_coverage(segments, duration)
+        retried = (
+            self._config.VAD_FILTER
+            and duration >= self._config.VAD_RETRY_MIN_DURATION
+            and vad_coverage < self._config.VAD_RETRY_MAX_COVERAGE
+        )
+        if retried:
+            logger.info(
+                f"VAD kept {vad_coverage:.0%} of the audio; decoding again "
+                "without VAD (singing over music is often rejected by VAD)",
+                extra={"video_id": video_id, "stage": "transcription"},
+            )
+            retry_segments, retry_info, retry_annotations = decode(False)
+            if _speech_coverage(retry_segments, duration) > vad_coverage:
+                segments, info = retry_segments, retry_info
+                used_vad = False
+            annotations = {
+                key: annotations.get(key, 0) + retry_annotations.get(key, 0)
+                for key in set(annotations) | set(retry_annotations)
+            }
+        segments, punctuation_repair = _repair_punctuation(
+            segments, lambda: decode(used_vad, PUNCTUATION_PROMPT)[0], video_id)
+        final_coverage = _speech_coverage(segments, duration)
+        speech_detection = {
+            "classification": _classify_audio(
+                vad_coverage, final_coverage, retried, annotations,
+                self._config.VAD_RETRY_MAX_COVERAGE,
+            ),
+            "method": "silero_vad+whisper_heuristic",
+            "vad_speech_coverage": round(vad_coverage, 4),
+            "final_speech_coverage": round(final_coverage, 4),
+            "retried_without_vad": bool(retried),
+            "annotations": annotations,
+            "punctuation_repair": punctuation_repair,
+            "decoder_version": DECODER_VERSION,
+        }
 
         detected_language = getattr(info, "language", "unknown")
         language_prob = getattr(info, "language_probability", None)
@@ -240,18 +358,6 @@ class Transcriber:
             f"Language detected: {detected_language} "
             f"(p={language_prob:.2f})" if language_prob else "(p=n/a)",
             extra={"video_id": video_id, "stage": "transcription"},
-        )
-
-        # ── Step 5: Stream segment processing ─────────────────────────────────
-        # segments_iter is a GENERATOR — drives transcription lazily
-        segments = process_segments_streaming(
-            raw_segments_iter=segments_iter,
-            video_id=video_id,
-            media_duration=duration,
-            min_segment_duration=self._config.MIN_SEGMENT_DURATION,
-            event_bus=self._bus,
-            session_id=session_id,
-            job_id=job_id,
         )
 
         transcription_duration = time.monotonic() - transcription_start
@@ -281,6 +387,7 @@ class Transcriber:
             segments=segments,
             transcription_duration_seconds=transcription_duration,
             was_empty=was_empty,
+            speech_detection=speech_detection,
         )
 
         self._bus.emit(TranscriptionCompletedEvent(
@@ -311,3 +418,76 @@ class Transcriber:
         from ..models.whisper_loader import _registry
         model_key = f"{self._config.MODEL_NAME}:{self._config.DEVICE}:{self._config.COMPUTE_TYPE}"
         return model_key in _registry._models
+
+
+# Real podcast, cycle 5: Whisper base wrote 5 sentence ends in 2,419 words and
+# then none for 14 minutes (deterministic: conditioning on its own unpunctuated
+# text). A punctuated initial prompt gave 269 with 99.8% of the word count. As a
+# default the prompt changed 3-10% of words and cut punctuation on a normal
+# interview (96 -> 67), so it is used only to repair a collapsed transcript.
+# shortcut: thresholds from 3 videos; recalibrate against reference captions.
+PUNCTUATION_PROMPT = "Hello, and welcome. Today we talk about it. Okay? Yes. Let us begin."
+# Bump whenever decoding changes what a transcript contains: a retry reuses a
+# saved transcript only when it was made by the same model, compute type and
+# decoder version (cycle 5: retries kept pre-repair, unpunctuated transcripts).
+DECODER_VERSION = 2   # 2 = punctuation repair
+PUNCTUATION_MIN_WORDS = 300          # too little text to judge below this
+PUNCTUATION_MAX_WORDS_PER_END = 60   # normal speech here: 9-15 words per sentence end
+PUNCTUATION_MAX_WORD_CHANGE = 0.05   # the repair must keep the word count within 5%
+
+
+def _punctuation_stats(segments: list) -> tuple[int, int]:
+    text = " ".join(s.text for s in segments)
+    return len(text.split()), sum(text.count(c) for c in ".?!")
+
+
+def _repair_punctuation(segments: list, redecode, video_id: str) -> tuple[list, dict]:
+    """Decode once more with a punctuated prompt when the transcript lost its
+    sentence ends; keep the repair only if it punctuates and keeps the words."""
+    words, ends = _punctuation_stats(segments)
+    report = {"applied": False, "words": words, "sentence_ends": ends}
+    if words < PUNCTUATION_MIN_WORDS or words <= PUNCTUATION_MAX_WORDS_PER_END * max(ends, 1):
+        return segments, report
+    retry = redecode()
+    retry_words, retry_ends = _punctuation_stats(retry)
+    report.update(retried=True, retry_words=retry_words, retry_sentence_ends=retry_ends)
+    if retry_ends > ends and abs(retry_words - words) <= PUNCTUATION_MAX_WORD_CHANGE * words:
+        report["applied"] = True
+        segments = retry
+    logger.info(
+        f"Transcript had {ends} sentence ends in {words} words; punctuated re-decode "
+        f"{'kept' if report['applied'] else 'rejected'} ({retry_ends} in {retry_words})",
+        extra={"video_id": video_id, "stage": "transcription"},
+    )
+    return segments, report
+
+
+def _speech_coverage(segments: list, duration: float) -> float:
+    """Share of the media covered by kept transcript segments."""
+    if duration <= 0:
+        return 0.0
+    return min(1.0, sum(max(0.0, s.end - s.start) for s in segments) / duration)
+
+
+def _classify_audio(
+    vad_coverage: float,
+    final_coverage: float,
+    retried: bool,
+    annotations: dict,
+    threshold: float,
+) -> str:
+    """Name what the audio most likely holds, from VAD and Whisper evidence.
+
+    shortcut: no dedicated music/speech classifier; Whisper's "[Music]"
+    annotations and the VAD-vs-no-VAD gap stand in for one. Upgrade to an
+    audio-event model (e.g. PANNs/YAMNet) when this needs to be reliable.
+    """
+    music_heard = annotations.get("music", 0) + annotations.get("music_marked_lyrics", 0) > 0
+    if final_coverage <= 0:
+        return "instrumental_music" if music_heard else "no_speech"
+    if not retried:
+        return "speech"
+    if final_coverage > vad_coverage and final_coverage >= threshold:
+        # VAD rejected it, Whisper still heard words: singing or talk over music.
+        return "vocals_or_speech_over_music"
+    return "sparse_speech"

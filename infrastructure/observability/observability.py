@@ -59,7 +59,7 @@ _observability_initialized: bool = False
 
 
 def init_observability(
-    service_name: str = "studio-horizon",
+    service_name: str = "reeliq",
     otlp_endpoint: str | None = None,
 ) -> None:
     """

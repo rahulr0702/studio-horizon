@@ -18,6 +18,7 @@ Retry-safe: On retry, checks if artifacts already exist via cache/fingerprint.
 
 from __future__ import annotations
 
+import json
 import time
 from pathlib import Path
 from typing import Any
@@ -31,6 +32,7 @@ from infrastructure.storage.artifact_manager import default_artifact_manager
 from services.video_acquisition.entrypoint import acquire_from_youtube, acquire_from_local
 
 from .base import HorizonTask, transition_job_to_processing
+from .dispatch import dispatch_next
 
 
 @shared_task(
@@ -77,11 +79,13 @@ def acquire_media(
             media = acquire_from_youtube(
                 url=source_url,
                 extract_audio=extract_audio,
+                video_id=video_id,
             )
         elif source_type == "local" and local_file_path:
             media = acquire_from_local(
                 file_path=Path(local_file_path),
                 extract_audio=extract_audio,
+                video_id=video_id,
             )
         else:
             raise ValueError(
@@ -90,7 +94,13 @@ def acquire_media(
             )
 
         if media.status == "failed":
-            raise RuntimeError(f"Acquisition failed: {media.error_message}")
+            failure = RuntimeError(media.error_message or "Acquisition failed")
+            # Carry the stable classification through to the persisted job.
+            failure.error_code = getattr(media, "error_code", None) or "acquisition_failed"
+            failure.recoverable = bool(
+                getattr(media, "error_recoverable", False)
+            )
+            raise failure
 
         artifact_paths: dict[str, str] = {}
 
@@ -126,6 +136,30 @@ def acquire_media(
             )
             artifact_paths["thumbnail"] = str(thumb_path)
 
+        source_width, source_height = _source_dimensions(media)
+        config = _job_config(video_id)
+        config["source_width"] = source_width
+        config["source_height"] = source_height
+        for failure_key in ("failure_code", "failure_recoverable"):
+            config.pop(failure_key, None)
+        existing = default_job_tracker.get(video_id)
+        # Preserve the title the user chose at submission time. Acquisition's
+        # own title is the file name (a UUID for uploads) or the remote title.
+        display_title = (
+            (getattr(existing, "title", None) or "").strip()
+            or media.title
+            or "Untitled video"
+        )
+        default_job_tracker.update(
+            video_id,
+            title=display_title,
+            duration_seconds=media.duration_seconds,
+            thumbnail_path=media.thumbnail_path,
+            was_normalized=bool(media.was_normalized),
+            progress=15.0,
+            current_stage="acquisition",
+            config=config,
+        )
         default_job_tracker.transition(video_id, "normalizing")
 
         duration_ms = (time.monotonic() - start) * 1000
@@ -138,8 +172,9 @@ def acquire_media(
             "error": None,
         }
 
-        # Trigger next stage asynchronously
-        next_task.delay(
+        # Trigger next stage asynchronously (suppressed by the local coordinator)
+        dispatch_next(
+            next_task,
             video_id=video_id,
             video_path=str(video_path),
             audio_path=str(media.local_audio_path) if media.local_audio_path else None,
@@ -149,6 +184,9 @@ def acquire_media(
 
     except Exception as exc:
         duration_ms = (time.monotonic() - start) * 1000
+        error_code = getattr(exc, "error_code", None) or "acquisition_failed"
+        recoverable = bool(getattr(exc, "recoverable", False))
+        _persist_failure(video_id, error_code, recoverable, str(exc))
         default_job_tracker.fail(video_id, f"Acquisition failed: {exc}")
 
         return {
@@ -157,4 +195,42 @@ def acquire_media(
             "artifact_paths": {},
             "duration_ms": duration_ms,
             "error": str(exc),
+            "error_code": error_code,
+            "recoverable": recoverable,
         }
+
+
+def _persist_failure(
+    video_id: str, error_code: str, recoverable: bool, message: str
+) -> None:
+    """Persist a stable failure code alongside the existing job config."""
+    config = _job_config(video_id)
+    config["failure_code"] = error_code
+    config["failure_recoverable"] = bool(recoverable)
+    if message:
+        config["failure_detail"] = message[:500]
+    default_job_tracker.update(video_id, config=config)
+
+
+def _job_config(video_id: str) -> dict[str, Any]:
+    job = default_job_tracker.get(video_id)
+    raw = getattr(job, "config_json", None) if job is not None else None
+    if not raw:
+        return {}
+    try:
+        data = json.loads(raw)
+        return data if isinstance(data, dict) else {}
+    except (TypeError, ValueError):
+        return {}
+
+
+def _source_dimensions(media: Any) -> tuple[int | None, int | None]:
+    resolution = getattr(getattr(media, "video", None), "resolution", None)
+    width = getattr(resolution, "width", None)
+    height = getattr(resolution, "height", None)
+    try:
+        width_int = int(width) if width else None
+        height_int = int(height) if height else None
+    except (TypeError, ValueError):
+        return None, None
+    return width_int, height_int

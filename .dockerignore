@@ -1,0 +1,56 @@
+# ── Version control / local tooling ────────────────────────────────────────
+.git
+.gitignore
+.venv
+venv
+.venv_*
+venv_*
+.idea
+.vscode
+
+# ── Frontend dependencies and build output ─────────────────────────────────
+# The image builds the web app in its own stage.
+frontend/node_modules
+frontend/dist
+
+# ── Local runtime data ─────────────────────────────────────────────────────
+data
+logs
+tmp
+rendered_clips
+exports
+transcripts
+thumbnails
+media
+normalized
+audio
+metadata
+clip_candidates
+
+# ── Caches / bytecode ──────────────────────────────────────────────────────
+__pycache__
+**/__pycache__
+*.py[cod]
+.pytest_cache
+.coverage
+htmlcov
+*.egg-info
+
+# ── Local databases, logs, env files, scratch media ───────────────────────
+*.db
+*.db-*
+*.sqlite
+*.sqlite3
+*.log
+*.log.*
+.env
+.env.local
+*.env.local
+*.env.production
+*.mp4
+*.mov
+*.mkv
+*.webm
+*.wav
+*.mp3
+*.zip

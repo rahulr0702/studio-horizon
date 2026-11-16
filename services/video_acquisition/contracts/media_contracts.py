@@ -96,6 +96,8 @@ class MediaObject(BaseModel):
     created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
     status: MediaStatus = MediaStatus.PENDING
     error_message: Optional[str] = None
+    error_code: Optional[str] = None
+    error_recoverable: bool = False
 
     # Provenance metadata (useful for analytics & debugging)
     original_resolution: Optional[Resolution] = None

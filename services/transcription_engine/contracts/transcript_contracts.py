@@ -23,7 +23,7 @@ from __future__ import annotations
 
 import hashlib
 from datetime import datetime, timezone
-from typing import List, Optional
+from typing import Any, Dict, List, Optional
 
 from pydantic import BaseModel, Field, model_validator
 
@@ -125,6 +125,11 @@ class TranscriptResult(BaseModel):
     created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
     transcription_duration_seconds: Optional[float] = None  # wall-clock
     was_empty: bool = False   # True if silent/no speech detected
+    # How speech was found and what the audio most likely contains. Heuristic
+    # from Silero VAD + Whisper output, not a trained audio classifier.
+    # Keys: classification, method, vad_speech_coverage, final_speech_coverage,
+    # retried_without_vad, annotations. None for transcripts made before this.
+    speech_detection: Optional[Dict[str, Any]] = None
 
     @property
     def full_text(self) -> str:

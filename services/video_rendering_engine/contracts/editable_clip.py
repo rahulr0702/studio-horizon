@@ -8,7 +8,7 @@ render settings, and metadata tracking for interactive editing workflows.
 from __future__ import annotations
 
 from datetime import datetime, timezone
-from typing import Any, Optional
+from typing import Any, Literal, Optional
 
 from pydantic import BaseModel, Field, model_validator
 
@@ -41,12 +41,33 @@ class CropOverride(BaseModel):
         return self.model_dump(mode="json")
 
 
+class SubtitleEvent(BaseModel):
+    """One explicit, clip-relative subtitle event."""
+
+    start: float = Field(ge=0.0, description="Event start in seconds from clip start")
+    end: float = Field(ge=0.0, description="Event end in seconds from clip start")
+    text: str = Field(min_length=1)
+
+    @model_validator(mode="after")
+    def _end_after_start(self):
+        if self.end <= self.start:
+            raise ValueError("subtitle event end must be > start")
+        return self
+
+    def to_dict(self) -> dict[str, Any]:
+        return self.model_dump(mode="json")
+
+
 class SubtitleOverride(BaseModel):
     """
     Per-clip subtitle override.
 
     Can replace the auto-generated transcript excerpt with
     custom text, adjust timing, or apply a different style.
+
+    ``events`` carries explicit clip-relative timing derived from real word
+    timestamps. When it is empty, the renderer must use the existing estimated
+    text-chunk timing and expose that fallback in its result.
     """
 
     text: Optional[str] = Field(
@@ -64,6 +85,28 @@ class SubtitleOverride(BaseModel):
     font_size_override: Optional[int] = Field(
         default=None, ge=8, le=200,
         description="Override font size in points",
+    )
+    events: list[SubtitleEvent] = Field(
+        default_factory=list,
+        description=(
+            "Explicit clip-relative caption events. Empty means the renderer "
+            "will estimate timing from text."
+        ),
+    )
+    caption_document: Optional[dict[str, Any]] = Field(
+        default=None,
+        description="Editable caption document (services/caption_engine); when set it is rendered as-is",
+    )
+    caption_style: Optional[dict[str, Any]] = Field(
+        default=None, description="Effective caption style for caption_document",
+    )
+    caption_timing_source: str = Field(
+        default="text_estimate",
+        description="word_timestamps, text_estimate, or none",
+    )
+    caption_warnings: list[str] = Field(
+        default_factory=list,
+        description="Caption provenance/fallback warnings",
     )
 
     def to_dict(self) -> dict[str, Any]:
@@ -123,6 +166,10 @@ class RenderSettings(BaseModel):
     subtitle_enabled: bool = Field(default=True)
     subtitle_style: str = Field(default="default")
     encoder: str = Field(default="libx264")
+    # "auto" measures whether a crop would lose the content (crop/layout.py).
+    layout: Literal["auto", "fill", "fit_blur"] = Field(default="auto")
+    # Face-aware framing decision for an automatic layout (crop/face_framing.py), recorded for the editor preview.
+    framing: Optional[dict[str, Any]] = Field(default=None)
 
     def to_dict(self) -> dict[str, Any]:
         return self.model_dump(mode="json")

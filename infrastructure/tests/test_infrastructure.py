@@ -493,6 +493,22 @@ class TestRepository:
         assert updated.status == "completed"
         assert updated.duration_seconds == 120.5
 
+    def test_guarded_status_update_cannot_overwrite_cancelled(self, temp_storage):
+        from infrastructure.database.repository import Repository
+
+        repo = Repository(config=temp_storage)
+        repo.create_job("vid_cancel", "youtube", "https://youtu.be/test")
+        repo.update_job("vid_cancel", status="cancelled")
+
+        updated = repo.update_job_status(
+            "vid_cancel",
+            "completed",
+            guard_cancelled=True,
+        )
+
+        assert updated is None
+        assert repo.get_job("vid_cancel").status == "cancelled"
+
     def test_list_jobs_with_filters(self, temp_storage):
         from infrastructure.database.repository import Repository
 
@@ -665,6 +681,24 @@ class TestJobTracker:
         tracker.fail("jt_fail", "Something went wrong")
         assert tracker.get("jt_fail").status == "failed"
         assert "Something went wrong" in tracker.get("jt_fail").error_message
+
+    def test_cancelled_job_cannot_be_completed_or_failed(self, temp_storage):
+        from infrastructure.lifecycle.job_tracker import JobTracker
+        from infrastructure.database.repository import Repository
+
+        repo = Repository(config=temp_storage)
+        tracker = JobTracker(config=temp_storage, repo=repo)
+
+        tracker.create("jt_cancelled", "youtube")
+        tracker.update("jt_cancelled", status="cancelled", current_stage="cancelled")
+
+        assert tracker.transition("jt_cancelled", "completed") is False
+        assert tracker.complete("jt_cancelled") is False
+        assert tracker.fail("jt_cancelled", "late failure") is False
+
+        job = tracker.get("jt_cancelled")
+        assert job.status == "cancelled"
+        assert job.error_message is None
 
     def test_reuse_existing_job(self, temp_storage):
         from infrastructure.lifecycle.job_tracker import JobTracker

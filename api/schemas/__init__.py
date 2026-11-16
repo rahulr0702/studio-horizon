@@ -1,14 +1,7 @@
 """
 api/schemas/__init__.py
 
-Pydantic v2 request/response schemas for the STUDIO-Horizon API.
-
-All schemas use Pydantic v2 validation with strict type checking.
-Responses follow a consistent envelope pattern:
-  {
-    "data": {...},
-    "meta": {"request_id": "...", "duration_ms": 123.4}
-  }
+Pydantic v2 request/response schemas for the ReelIQ API.
 """
 
 from __future__ import annotations
@@ -26,11 +19,21 @@ from .jobs import (
     JobListResponse,
     JobListQuery,
     JobState,
+    JobStageResponse,
+    JobConfigResponse,
+    TranscriptResponse,
+    TranscriptSegmentResponse,
+    CapabilitiesResponse,
+    ProfileResponse,
+    CaptionStyleResponse,
 )
 from .clips import (
     ClipCandidateResponse,
     ClipListResponse,
     ClipListQuery,
+    ClipEditRequest,
+    ClipRenderResponse,
+    CropRequest,
 )
 from .pagination import PaginatedResponse, PaginationParams
 
@@ -45,9 +48,19 @@ __all__ = [
     "JobListResponse",
     "JobListQuery",
     "JobState",
+    "JobStageResponse",
+    "JobConfigResponse",
+    "TranscriptResponse",
+    "TranscriptSegmentResponse",
+    "CapabilitiesResponse",
+    "ProfileResponse",
+    "CaptionStyleResponse",
     "ClipCandidateResponse",
     "ClipListResponse",
     "ClipListQuery",
+    "ClipEditRequest",
+    "ClipRenderResponse",
+    "CropRequest",
     "PaginatedResponse",
     "PaginationParams",
 ]

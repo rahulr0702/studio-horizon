@@ -38,6 +38,23 @@ from ..utils.timestamp_utils import align_segment_timestamps, compute_progress
 
 logger = get_logger("transcription.segment_processor")
 
+# Whisper writes these instead of words when it hears no speech.
+_ANNOTATIONS = {"music", "applause", "laughter", "instrumental", "silence", "singing"}
+_MUSIC_MARKS = ("♪", "♫")
+# Whisper's own non-speech rule (no_speech_threshold / logprob_threshold).
+_NO_SPEECH_PROB = 0.6
+_LOW_LOGPROB = -1.0
+
+
+def annotation_kind(text: str) -> Optional[str]:
+    """Return the event name when a segment is only a non-speech annotation."""
+    core = text.strip(" []()*.!-♪♫").lower()
+    if core in _ANNOTATIONS:
+        return core
+    if not core and any(mark in text for mark in _MUSIC_MARKS):
+        return "music"
+    return None
+
 
 def normalise_text(text: str) -> str:
     """
@@ -56,6 +73,24 @@ def normalise_text(text: str) -> str:
     # Collapse whitespace
     text = " ".join(text.split())
     return text.strip()
+
+
+_MIN_WORD_SECONDS = 0.1
+
+
+def _repair_zero_length_words(words: List[TranscriptWord], segment_end: float) -> None:
+    """Give zero-length words a short span up to the next word.
+
+    Whisper emits them often on sung audio (12% of words on one real song);
+    every caption and boundary consumer skips them, so the words would vanish.
+    """
+    for k, word in enumerate(words):
+        if word.end > word.start:
+            continue
+        limit = words[k + 1].start if k + 1 < len(words) else segment_end
+        if limit <= word.start:
+            limit = word.start + _MIN_WORD_SECONDS
+        word.end = round(min(word.start + _MIN_WORD_SECONDS, limit), 3)
 
 
 def process_word(raw_word: object, video_id: str) -> Optional[TranscriptWord]:
@@ -99,11 +134,14 @@ def process_segment(
     segment_index: int,
     media_duration: float,
     min_segment_duration: float = 0.1,
+    stats: Optional[dict] = None,
 ) -> Optional[TranscriptSegment]:
     """
     Convert a single faster-whisper Segment to a typed TranscriptSegment.
 
-    Returns None if the segment should be skipped (too short, empty text, bad timing).
+    Returns None if the segment should be skipped (too short, empty text, bad
+    timing, a non-speech annotation such as "[Music]", or a likely
+    hallucination). Skips are counted in ``stats`` when it is given.
 
     faster-whisper Segment has:
         .id, .seek, .start, .end, .text, .tokens, .avg_logprob,
@@ -118,6 +156,23 @@ def process_segment(
                 f"Skipping empty segment at index {segment_index}",
                 extra={"video_id": video_id, "stage": "segment_processing"},
             )
+            return None
+
+        counts = stats if stats is not None else {}
+        kind = annotation_kind(text)
+        if kind is not None:
+            counts[kind] = counts.get(kind, 0) + 1
+            return None
+        if any(mark in text for mark in _MUSIC_MARKS):
+            counts["music_marked_lyrics"] = counts.get("music_marked_lyrics", 0) + 1
+
+        no_speech = getattr(raw_segment, "no_speech_prob", None)
+        logprob = getattr(raw_segment, "avg_logprob", None)
+        if (
+            isinstance(no_speech, (int, float)) and isinstance(logprob, (int, float))
+            and no_speech > _NO_SPEECH_PROB and logprob < _LOW_LOGPROB
+        ):
+            counts["low_confidence_dropped"] = counts.get("low_confidence_dropped", 0) + 1
             return None
 
         raw_start = float(getattr(raw_segment, "start", 0.0))
@@ -148,6 +203,7 @@ def process_segment(
             word_obj = process_word(raw_word, video_id)
             if word_obj is not None:
                 words.append(word_obj)
+        _repair_zero_length_words(words, end)
 
         return TranscriptSegment(
             segment_id=make_segment_id(video_id, segment_index),
@@ -173,6 +229,7 @@ def process_segments_streaming(
     event_bus: EventBus = default_bus,
     session_id: Optional[str] = None,
     job_id: Optional[str] = None,
+    stats: Optional[dict] = None,
 ) -> List[TranscriptSegment]:
     """
     Consume faster-whisper's segment generator ONE AT A TIME.
@@ -198,6 +255,7 @@ def process_segments_streaming(
                 segment_index=valid_index,
                 media_duration=media_duration,
                 min_segment_duration=min_segment_duration,
+                stats=stats,
             )
 
             raw_index += 1

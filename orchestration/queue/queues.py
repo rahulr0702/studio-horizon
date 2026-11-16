@@ -30,6 +30,7 @@ class QueueName(str, Enum):
     ACQUISITION = cfg.QUEUE_ACQUISITION
     NORMALIZATION = cfg.QUEUE_NORMALIZATION
     TRANSCRIPTION = cfg.QUEUE_TRANSCRIPTION
+    INTELLIGENCE = cfg.QUEUE_INTELLIGENCE
     CLIP_DETECTION = cfg.QUEUE_CLIP_DETECTION
     RENDERING = cfg.QUEUE_RENDERING
     EXPORT = cfg.QUEUE_EXPORT
@@ -45,6 +46,7 @@ _STAGE_TO_QUEUE: dict[str, str] = {
     "acquisition": cfg.QUEUE_ACQUISITION,
     "normalization": cfg.QUEUE_NORMALIZATION,
     "transcription": cfg.QUEUE_TRANSCRIPTION,
+    "intelligence": cfg.QUEUE_INTELLIGENCE,
     "clip_detection": cfg.QUEUE_CLIP_DETECTION,
     "rendering": cfg.QUEUE_RENDERING,
     "export": cfg.QUEUE_EXPORT,
@@ -104,6 +106,9 @@ def task_routes() -> dict:
         },
         "orchestration.tasks.normalization.*": {
             "queue": cfg.QUEUE_NORMALIZATION
+        },
+        "orchestration.tasks.intelligence.*": {
+            "queue": cfg.QUEUE_INTELLIGENCE
         },
         "orchestration.tasks.clip_detection.*": {
             "queue": cfg.QUEUE_CLIP_DETECTION

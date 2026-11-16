@@ -77,6 +77,10 @@ class TranscriptionConfig:
     # VAD (Voice Activity Detection) filter — reduces hallucinations on silence
     VAD_FILTER: bool = _env_bool("HORIZON_WHISPER_VAD_FILTER", True)
     VAD_MIN_SILENCE_DURATION_MS: int = _env_int("HORIZON_WHISPER_VAD_MIN_SILENCE_MS", 500)
+    # Silero VAD discards singing over music. When it keeps less than this
+    # share of a long enough track, decode again without VAD.
+    VAD_RETRY_MAX_COVERAGE: float = _env_float("HORIZON_WHISPER_VAD_RETRY_COVERAGE", 0.10)
+    VAD_RETRY_MIN_DURATION: float = _env_float("HORIZON_WHISPER_VAD_RETRY_MIN_SECONDS", 20.0)
 
     # Beam size (higher = more accurate, slower)
     BEAM_SIZE: int = _env_int("HORIZON_WHISPER_BEAM_SIZE", 5)
@@ -96,7 +100,10 @@ class TranscriptionConfig:
 
     # ── Storage ────────────────────────────────────────────────────────────────
     STORAGE_BASE: Path = Path(
-        os.getenv("HORIZON_STORAGE_BASE", str(Path(tempfile.gettempdir()) / "studiohorizon"))
+        os.getenv(
+            "HORIZON_STORAGE_BASE",
+            str(Path(__file__).resolve().parents[2] / "data" / "reeliq"),
+        )
     )
     TRANSCRIPT_DIR: Path = STORAGE_BASE / "transcripts"
 
@@ -124,3 +131,8 @@ class TranscriptionConfig:
 
 
 default_config = TranscriptionConfig()
+
+# Tests must never reach real data (see infrastructure/test_guard.py).
+from infrastructure.test_guard import check_storage_path as _check_storage  # noqa: E402
+
+_check_storage(default_config.STORAGE_BASE, source="HORIZON_STORAGE_BASE")

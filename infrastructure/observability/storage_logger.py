@@ -25,6 +25,23 @@ from pathlib import Path
 from typing import Optional
 
 
+# LogRecord attributes that an ``extra`` key must not overwrite.
+_RESERVED = frozenset(vars(logging.LogRecord("", 0, "", 0, "", None, None))) | {"message", "asctime"}
+
+
+def _flat(extra: dict) -> dict:
+    """Accept both ``info(msg, video_id=...)`` and the widely used
+    ``info(msg, extra={"video_id": ...})``: nested fields become top-level
+    structured fields instead of one opaque ``extra`` value."""
+    fields = dict(extra)
+    nested = fields.pop("extra", None)
+    if isinstance(nested, dict):
+        fields = {**nested, **fields}
+    elif nested is not None:
+        fields["extra"] = nested
+    return {(f"field_{k}" if k in _RESERVED else k): v for k, v in fields.items()}
+
+
 class StorageLogger:
     """
     Structured logger for infrastructure operations.
@@ -375,19 +392,19 @@ class StorageLogger:
 
     def info(self, message: str, **extra: object) -> None:
         """Generic info log with structured extras."""
-        self._logger.info(message, extra=self._enrich({"infra_event": "generic", **extra}))
+        self._logger.info(message, extra=self._enrich({"infra_event": "generic", **_flat(extra)}))
 
     def warning(self, message: str, **extra: object) -> None:
         """Generic warning log with structured extras."""
-        self._logger.warning(message, extra=self._enrich(dict(extra)))
+        self._logger.warning(message, extra=self._enrich(_flat(extra)))
 
     def error(self, message: str, exc_info: bool = False, **extra: object) -> None:
         """Generic error log with structured extras."""
-        self._logger.error(message, extra=self._enrich(dict(extra)), exc_info=exc_info)
+        self._logger.error(message, extra=self._enrich(_flat(extra)), exc_info=exc_info)
 
     def debug(self, message: str, **extra: object) -> None:
         """Generic debug log with structured extras."""
-        self._logger.debug(message, extra=self._enrich(dict(extra)))
+        self._logger.debug(message, extra=self._enrich(_flat(extra)))
 
 
 # Module-level default

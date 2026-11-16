@@ -1,0 +1,7130 @@
+{
+ "presets": {
+  "clean": {
+   "grouping": "sentence",
+   "max_chars": 34,
+   "uppercase": false,
+   "font": {
+    "family": "Lato",
+    "weight": 700,
+    "size": 0.04,
+    "line_height": 1.25
+   },
+   "fill": "#FFFFFF",
+   "outline": {
+    "color": "#000000",
+    "width": 0.0
+   },
+   "shadow": {
+    "color": "#000000",
+    "opacity": 0.0,
+    "offset": 0.0
+   },
+   "background": {
+    "color": "#000000",
+    "opacity": 0.6,
+    "padding": 0.012
+   },
+   "box": {
+    "x": 0.5,
+    "y": 0.74,
+    "width": 0.84
+   },
+   "align": "center",
+   "highlight": {
+    "mode": "none",
+    "color": "#FFD400"
+   },
+   "animation": "fade"
+  },
+  "karaoke": {
+   "grouping": "phrase",
+   "max_chars": 26,
+   "uppercase": false,
+   "font": {
+    "family": "Poppins",
+    "weight": 800,
+    "size": 0.052,
+    "line_height": 1.15
+   },
+   "fill": "#FFFFFF",
+   "outline": {
+    "color": "#000000",
+    "width": 0.0045
+   },
+   "shadow": {
+    "color": "#000000",
+    "opacity": 0.5,
+    "offset": 0.003
+   },
+   "background": {
+    "color": "#000000",
+    "opacity": 0.0,
+    "padding": 0.0
+   },
+   "box": {
+    "x": 0.5,
+    "y": 0.66,
+    "width": 0.86
+   },
+   "align": "center",
+   "highlight": {
+    "mode": "active_word",
+    "color": "#FFD400"
+   },
+   "animation": "none"
+  },
+  "creator_bold": {
+   "grouping": "phrase",
+   "max_chars": 16,
+   "uppercase": true,
+   "font": {
+    "family": "Anton",
+    "weight": 400,
+    "size": 0.075,
+    "line_height": 1.05
+   },
+   "fill": "#FFFFFF",
+   "outline": {
+    "color": "#000000",
+    "width": 0.006
+   },
+   "shadow": {
+    "color": "#000000",
+    "opacity": 0.6,
+    "offset": 0.004
+   },
+   "background": {
+    "color": "#000000",
+    "opacity": 0.0,
+    "padding": 0.0
+   },
+   "box": {
+    "x": 0.5,
+    "y": 0.6,
+    "width": 0.88
+   },
+   "align": "center",
+   "highlight": {
+    "mode": "keywords",
+    "color": "#22D3EE"
+   },
+   "animation": "pop"
+  }
+ },
+ "safe_zones": {
+  "tiktok": {
+   "left": 0.06,
+   "right": 0.84,
+   "top": 0.12,
+   "bottom": 0.78
+  },
+  "instagram_reels": {
+   "left": 0.06,
+   "right": 0.88,
+   "top": 0.12,
+   "bottom": 0.8
+  },
+  "youtube_shorts": {
+   "left": 0.06,
+   "right": 0.86,
+   "top": 0.1,
+   "bottom": 0.8
+  },
+  "master": {
+   "left": 0.05,
+   "right": 0.95,
+   "top": 0.05,
+   "bottom": 0.92
+  }
+ },
+ "cases": [
+  {
+   "preset": "clean",
+   "overrides": {},
+   "aspect": 0.5625,
+   "profile": "tiktok",
+   "words": [
+    "Discipline",
+    "is",
+    "not",
+    "a",
+    "feeling."
+   ],
+   "expected": {
+    "lines": [
+     [
+      0,
+      1
+     ],
+     [
+      2,
+      3,
+      4
+     ]
+    ],
+    "line_y": [
+     0.705,
+     0.755
+    ],
+    "box": {
+     "x": 0.45,
+     "y": 0.73,
+     "width": 0.78
+    },
+    "texts": [
+     "Discipline",
+     "is",
+     "not",
+     "a",
+     "feeling."
+    ]
+   }
+  },
+  {
+   "preset": "clean",
+   "overrides": {},
+   "aspect": 0.5625,
+   "profile": "tiktok",
+   "words": [
+    "pacing,",
+    "and",
+    "standalone",
+    "structure",
+    "to",
+    "propose",
+    "boundaries,",
+    "and",
+    "then",
+    "you",
+    "decide"
+   ],
+   "expected": {
+    "lines": [
+     [
+      0,
+      1
+     ],
+     [
+      2
+     ],
+     [
+      3,
+      4
+     ],
+     [
+      5,
+      6
+     ],
+     [
+      7,
+      8,
+      9,
+      10
+     ]
+    ],
+    "line_y": [
+     0.555,
+     0.605,
+     0.655,
+     0.705,
+     0.755
+    ],
+    "box": {
+     "x": 0.45,
+     "y": 0.655,
+     "width": 0.78
+    },
+    "texts": [
+     "pacing,",
+     "and",
+     "standalone",
+     "structure",
+     "to",
+     "propose",
+     "boundaries,",
+     "and",
+     "then",
+     "you",
+     "decide"
+    ]
+   }
+  },
+  {
+   "preset": "clean",
+   "overrides": {},
+   "aspect": 0.5625,
+   "profile": "tiktok",
+   "words": [
+    "REAL",
+    "IQ",
+    "LOOKS",
+    "AT"
+   ],
+   "expected": {
+    "lines": [
+     [
+      0,
+      1,
+      2,
+      3
+     ]
+    ],
+    "line_y": [
+     0.74
+    ],
+    "box": {
+     "x": 0.45,
+     "y": 0.74,
+     "width": 0.78
+    },
+    "texts": [
+     "REAL",
+     "IQ",
+     "LOOKS",
+     "AT"
+    ]
+   }
+  },
+  {
+   "preset": "clean",
+   "overrides": {},
+   "aspect": 0.5625,
+   "profile": "tiktok",
+   "words": [
+    "I"
+   ],
+   "expected": {
+    "lines": [
+     [
+      0
+     ]
+    ],
+    "line_y": [
+     0.74
+    ],
+    "box": {
+     "x": 0.45,
+     "y": 0.74,
+     "width": 0.78
+    },
+    "texts": [
+     "I"
+    ]
+   }
+  },
+  {
+   "preset": "clean",
+   "overrides": {},
+   "aspect": 0.5625,
+   "profile": "tiktok",
+   "words": [
+    "Supercalifragilistic",
+    "words",
+    "never",
+    "fit",
+    "nicely",
+    "on",
+    "vertical",
+    "video",
+    "screens",
+    "at",
+    "all"
+   ],
+   "expected": {
+    "lines": [
+     [
+      0
+     ],
+     [
+      1
+     ],
+     [
+      2,
+      3
+     ],
+     [
+      4,
+      5,
+      6
+     ],
+     [
+      7,
+      8,
+      9,
+      10
+     ]
+    ],
+    "line_y": [
+     0.555,
+     0.605,
+     0.655,
+     0.705,
+     0.755
+    ],
+    "box": {
+     "x": 0.45,
+     "y": 0.655,
+     "width": 0.78
+    },
+    "texts": [
+     "Supercalifragilistic",
+     "words",
+     "never",
+     "fit",
+     "nicely",
+     "on",
+     "vertical",
+     "video",
+     "screens",
+     "at",
+     "all"
+    ]
+   }
+  },
+  {
+   "preset": "clean",
+   "overrides": {},
+   "aspect": 1.0,
+   "profile": "instagram_reels",
+   "words": [
+    "Discipline",
+    "is",
+    "not",
+    "a",
+    "feeling."
+   ],
+   "expected": {
+    "lines": [
+     [
+      0,
+      1,
+      2,
+      3,
+      4
+     ]
+    ],
+    "line_y": [
+     0.74
+    ],
+    "box": {
+     "x": 0.47,
+     "y": 0.74,
+     "width": 0.82
+    },
+    "texts": [
+     "Discipline",
+     "is",
+     "not",
+     "a",
+     "feeling."
+    ]
+   }
+  },
+  {
+   "preset": "clean",
+   "overrides": {},
+   "aspect": 1.0,
+   "profile": "instagram_reels",
+   "words": [
+    "pacing,",
+    "and",
+    "standalone",
+    "structure",
+    "to",
+    "propose",
+    "boundaries,",
+    "and",
+    "then",
+    "you",
+    "decide"
+   ],
+   "expected": {
+    "lines": [
+     [
+      0,
+      1,
+      2
+     ],
+     [
+      3,
+      4,
+      5
+     ],
+     [
+      6,
+      7,
+      8,
+      9,
+      10
+     ]
+    ],
+    "line_y": [
+     0.675,
+     0.725,
+     0.775
+    ],
+    "box": {
+     "x": 0.47,
+     "y": 0.725,
+     "width": 0.82
+    },
+    "texts": [
+     "pacing,",
+     "and",
+     "standalone",
+     "structure",
+     "to",
+     "propose",
+     "boundaries,",
+     "and",
+     "then",
+     "you",
+     "decide"
+    ]
+   }
+  },
+  {
+   "preset": "clean",
+   "overrides": {},
+   "aspect": 1.0,
+   "profile": "instagram_reels",
+   "words": [
+    "REAL",
+    "IQ",
+    "LOOKS",
+    "AT"
+   ],
+   "expected": {
+    "lines": [
+     [
+      0,
+      1,
+      2,
+      3
+     ]
+    ],
+    "line_y": [
+     0.74
+    ],
+    "box": {
+     "x": 0.47,
+     "y": 0.74,
+     "width": 0.82
+    },
+    "texts": [
+     "REAL",
+     "IQ",
+     "LOOKS",
+     "AT"
+    ]
+   }
+  },
+  {
+   "preset": "clean",
+   "overrides": {},
+   "aspect": 1.0,
+   "profile": "instagram_reels",
+   "words": [
+    "I"
+   ],
+   "expected": {
+    "lines": [
+     [
+      0
+     ]
+    ],
+    "line_y": [
+     0.74
+    ],
+    "box": {
+     "x": 0.47,
+     "y": 0.74,
+     "width": 0.82
+    },
+    "texts": [
+     "I"
+    ]
+   }
+  },
+  {
+   "preset": "clean",
+   "overrides": {},
+   "aspect": 1.0,
+   "profile": "instagram_reels",
+   "words": [
+    "Supercalifragilistic",
+    "words",
+    "never",
+    "fit",
+    "nicely",
+    "on",
+    "vertical",
+    "video",
+    "screens",
+    "at",
+    "all"
+   ],
+   "expected": {
+    "lines": [
+     [
+      0,
+      1
+     ],
+     [
+      2,
+      3,
+      4,
+      5,
+      6
+     ],
+     [
+      7,
+      8,
+      9,
+      10
+     ]
+    ],
+    "line_y": [
+     0.675,
+     0.725,
+     0.775
+    ],
+    "box": {
+     "x": 0.47,
+     "y": 0.725,
+     "width": 0.82
+    },
+    "texts": [
+     "Supercalifragilistic",
+     "words",
+     "never",
+     "fit",
+     "nicely",
+     "on",
+     "vertical",
+     "video",
+     "screens",
+     "at",
+     "all"
+    ]
+   }
+  },
+  {
+   "preset": "clean",
+   "overrides": {},
+   "aspect": 1.7777777777777777,
+   "profile": "master",
+   "words": [
+    "Discipline",
+    "is",
+    "not",
+    "a",
+    "feeling."
+   ],
+   "expected": {
+    "lines": [
+     [
+      0,
+      1,
+      2,
+      3,
+      4
+     ]
+    ],
+    "line_y": [
+     0.74
+    ],
+    "box": {
+     "x": 0.5,
+     "y": 0.74,
+     "width": 0.84
+    },
+    "texts": [
+     "Discipline",
+     "is",
+     "not",
+     "a",
+     "feeling."
+    ]
+   }
+  },
+  {
+   "preset": "clean",
+   "overrides": {},
+   "aspect": 1.7777777777777777,
+   "profile": "master",
+   "words": [
+    "pacing,",
+    "and",
+    "standalone",
+    "structure",
+    "to",
+    "propose",
+    "boundaries,",
+    "and",
+    "then",
+    "you",
+    "decide"
+   ],
+   "expected": {
+    "lines": [
+     [
+      0,
+      1,
+      2
+     ],
+     [
+      3,
+      4,
+      5
+     ],
+     [
+      6,
+      7,
+      8,
+      9,
+      10
+     ]
+    ],
+    "line_y": [
+     0.69,
+     0.74,
+     0.79
+    ],
+    "box": {
+     "x": 0.5,
+     "y": 0.74,
+     "width": 0.84
+    },
+    "texts": [
+     "pacing,",
+     "and",
+     "standalone",
+     "structure",
+     "to",
+     "propose",
+     "boundaries,",
+     "and",
+     "then",
+     "you",
+     "decide"
+    ]
+   }
+  },
+  {
+   "preset": "clean",
+   "overrides": {},
+   "aspect": 1.7777777777777777,
+   "profile": "master",
+   "words": [
+    "REAL",
+    "IQ",
+    "LOOKS",
+    "AT"
+   ],
+   "expected": {
+    "lines": [
+     [
+      0,
+      1,
+      2,
+      3
+     ]
+    ],
+    "line_y": [
+     0.74
+    ],
+    "box": {
+     "x": 0.5,
+     "y": 0.74,
+     "width": 0.84
+    },
+    "texts": [
+     "REAL",
+     "IQ",
+     "LOOKS",
+     "AT"
+    ]
+   }
+  },
+  {
+   "preset": "clean",
+   "overrides": {},
+   "aspect": 1.7777777777777777,
+   "profile": "master",
+   "words": [
+    "I"
+   ],
+   "expected": {
+    "lines": [
+     [
+      0
+     ]
+    ],
+    "line_y": [
+     0.74
+    ],
+    "box": {
+     "x": 0.5,
+     "y": 0.74,
+     "width": 0.84
+    },
+    "texts": [
+     "I"
+    ]
+   }
+  },
+  {
+   "preset": "clean",
+   "overrides": {},
+   "aspect": 1.7777777777777777,
+   "profile": "master",
+   "words": [
+    "Supercalifragilistic",
+    "words",
+    "never",
+    "fit",
+    "nicely",
+    "on",
+    "vertical",
+    "video",
+    "screens",
+    "at",
+    "all"
+   ],
+   "expected": {
+    "lines": [
+     [
+      0,
+      1
+     ],
+     [
+      2,
+      3,
+      4,
+      5,
+      6
+     ],
+     [
+      7,
+      8,
+      9,
+      10
+     ]
+    ],
+    "line_y": [
+     0.69,
+     0.74,
+     0.79
+    ],
+    "box": {
+     "x": 0.5,
+     "y": 0.74,
+     "width": 0.84
+    },
+    "texts": [
+     "Supercalifragilistic",
+     "words",
+     "never",
+     "fit",
+     "nicely",
+     "on",
+     "vertical",
+     "video",
+     "screens",
+     "at",
+     "all"
+    ]
+   }
+  },
+  {
+   "preset": "clean",
+   "overrides": {
+    "box": {
+     "x": 0.95,
+     "y": 0.99,
+     "width": 1.0
+    }
+   },
+   "aspect": 0.5625,
+   "profile": "tiktok",
+   "words": [
+    "Discipline",
+    "is",
+    "not",
+    "a",
+    "feeling."
+   ],
+   "expected": {
+    "lines": [
+     [
+      0,
+      1
+     ],
+     [
+      2,
+      3,
+      4
+     ]
+    ],
+    "line_y": [
+     0.705,
+     0.755
+    ],
+    "box": {
+     "x": 0.45,
+     "y": 0.73,
+     "width": 0.78
+    },
+    "texts": [
+     "Discipline",
+     "is",
+     "not",
+     "a",
+     "feeling."
+    ]
+   }
+  },
+  {
+   "preset": "clean",
+   "overrides": {
+    "box": {
+     "x": 0.95,
+     "y": 0.99,
+     "width": 1.0
+    }
+   },
+   "aspect": 0.5625,
+   "profile": "tiktok",
+   "words": [
+    "pacing,",
+    "and",
+    "standalone",
+    "structure",
+    "to",
+    "propose",
+    "boundaries,",
+    "and",
+    "then",
+    "you",
+    "decide"
+   ],
+   "expected": {
+    "lines": [
+     [
+      0,
+      1
+     ],
+     [
+      2
+     ],
+     [
+      3,
+      4
+     ],
+     [
+      5,
+      6
+     ],
+     [
+      7,
+      8,
+      9,
+      10
+     ]
+    ],
+    "line_y": [
+     0.555,
+     0.605,
+     0.655,
+     0.705,
+     0.755
+    ],
+    "box": {
+     "x": 0.45,
+     "y": 0.655,
+     "width": 0.78
+    },
+    "texts": [
+     "pacing,",
+     "and",
+     "standalone",
+     "structure",
+     "to",
+     "propose",
+     "boundaries,",
+     "and",
+     "then",
+     "you",
+     "decide"
+    ]
+   }
+  },
+  {
+   "preset": "clean",
+   "overrides": {
+    "box": {
+     "x": 0.95,
+     "y": 0.99,
+     "width": 1.0
+    }
+   },
+   "aspect": 0.5625,
+   "profile": "tiktok",
+   "words": [
+    "REAL",
+    "IQ",
+    "LOOKS",
+    "AT"
+   ],
+   "expected": {
+    "lines": [
+     [
+      0,
+      1,
+      2,
+      3
+     ]
+    ],
+    "line_y": [
+     0.755
+    ],
+    "box": {
+     "x": 0.45,
+     "y": 0.755,
+     "width": 0.78
+    },
+    "texts": [
+     "REAL",
+     "IQ",
+     "LOOKS",
+     "AT"
+    ]
+   }
+  },
+  {
+   "preset": "clean",
+   "overrides": {
+    "box": {
+     "x": 0.95,
+     "y": 0.99,
+     "width": 1.0
+    }
+   },
+   "aspect": 0.5625,
+   "profile": "tiktok",
+   "words": [
+    "I"
+   ],
+   "expected": {
+    "lines": [
+     [
+      0
+     ]
+    ],
+    "line_y": [
+     0.755
+    ],
+    "box": {
+     "x": 0.45,
+     "y": 0.755,
+     "width": 0.78
+    },
+    "texts": [
+     "I"
+    ]
+   }
+  },
+  {
+   "preset": "clean",
+   "overrides": {
+    "box": {
+     "x": 0.95,
+     "y": 0.99,
+     "width": 1.0
+    }
+   },
+   "aspect": 0.5625,
+   "profile": "tiktok",
+   "words": [
+    "Supercalifragilistic",
+    "words",
+    "never",
+    "fit",
+    "nicely",
+    "on",
+    "vertical",
+    "video",
+    "screens",
+    "at",
+    "all"
+   ],
+   "expected": {
+    "lines": [
+     [
+      0
+     ],
+     [
+      1
+     ],
+     [
+      2,
+      3
+     ],
+     [
+      4,
+      5,
+      6
+     ],
+     [
+      7,
+      8,
+      9,
+      10
+     ]
+    ],
+    "line_y": [
+     0.555,
+     0.605,
+     0.655,
+     0.705,
+     0.755
+    ],
+    "box": {
+     "x": 0.45,
+     "y": 0.655,
+     "width": 0.78
+    },
+    "texts": [
+     "Supercalifragilistic",
+     "words",
+     "never",
+     "fit",
+     "nicely",
+     "on",
+     "vertical",
+     "video",
+     "screens",
+     "at",
+     "all"
+    ]
+   }
+  },
+  {
+   "preset": "clean",
+   "overrides": {
+    "box": {
+     "x": 0.95,
+     "y": 0.99,
+     "width": 1.0
+    }
+   },
+   "aspect": 1.0,
+   "profile": "instagram_reels",
+   "words": [
+    "Discipline",
+    "is",
+    "not",
+    "a",
+    "feeling."
+   ],
+   "expected": {
+    "lines": [
+     [
+      0,
+      1,
+      2,
+      3,
+      4
+     ]
+    ],
+    "line_y": [
+     0.775
+    ],
+    "box": {
+     "x": 0.47,
+     "y": 0.775,
+     "width": 0.82
+    },
+    "texts": [
+     "Discipline",
+     "is",
+     "not",
+     "a",
+     "feeling."
+    ]
+   }
+  },
+  {
+   "preset": "clean",
+   "overrides": {
+    "box": {
+     "x": 0.95,
+     "y": 0.99,
+     "width": 1.0
+    }
+   },
+   "aspect": 1.0,
+   "profile": "instagram_reels",
+   "words": [
+    "pacing,",
+    "and",
+    "standalone",
+    "structure",
+    "to",
+    "propose",
+    "boundaries,",
+    "and",
+    "then",
+    "you",
+    "decide"
+   ],
+   "expected": {
+    "lines": [
+     [
+      0,
+      1,
+      2
+     ],
+     [
+      3,
+      4,
+      5
+     ],
+     [
+      6,
+      7,
+      8,
+      9,
+      10
+     ]
+    ],
+    "line_y": [
+     0.675,
+     0.725,
+     0.775
+    ],
+    "box": {
+     "x": 0.47,
+     "y": 0.725,
+     "width": 0.82
+    },
+    "texts": [
+     "pacing,",
+     "and",
+     "standalone",
+     "structure",
+     "to",
+     "propose",
+     "boundaries,",
+     "and",
+     "then",
+     "you",
+     "decide"
+    ]
+   }
+  },
+  {
+   "preset": "clean",
+   "overrides": {
+    "box": {
+     "x": 0.95,
+     "y": 0.99,
+     "width": 1.0
+    }
+   },
+   "aspect": 1.0,
+   "profile": "instagram_reels",
+   "words": [
+    "REAL",
+    "IQ",
+    "LOOKS",
+    "AT"
+   ],
+   "expected": {
+    "lines": [
+     [
+      0,
+      1,
+      2,
+      3
+     ]
+    ],
+    "line_y": [
+     0.775
+    ],
+    "box": {
+     "x": 0.47,
+     "y": 0.775,
+     "width": 0.82
+    },
+    "texts": [
+     "REAL",
+     "IQ",
+     "LOOKS",
+     "AT"
+    ]
+   }
+  },
+  {
+   "preset": "clean",
+   "overrides": {
+    "box": {
+     "x": 0.95,
+     "y": 0.99,
+     "width": 1.0
+    }
+   },
+   "aspect": 1.0,
+   "profile": "instagram_reels",
+   "words": [
+    "I"
+   ],
+   "expected": {
+    "lines": [
+     [
+      0
+     ]
+    ],
+    "line_y": [
+     0.775
+    ],
+    "box": {
+     "x": 0.47,
+     "y": 0.775,
+     "width": 0.82
+    },
+    "texts": [
+     "I"
+    ]
+   }
+  },
+  {
+   "preset": "clean",
+   "overrides": {
+    "box": {
+     "x": 0.95,
+     "y": 0.99,
+     "width": 1.0
+    }
+   },
+   "aspect": 1.0,
+   "profile": "instagram_reels",
+   "words": [
+    "Supercalifragilistic",
+    "words",
+    "never",
+    "fit",
+    "nicely",
+    "on",
+    "vertical",
+    "video",
+    "screens",
+    "at",
+    "all"
+   ],
+   "expected": {
+    "lines": [
+     [
+      0,
+      1
+     ],
+     [
+      2,
+      3,
+      4,
+      5,
+      6
+     ],
+     [
+      7,
+      8,
+      9,
+      10
+     ]
+    ],
+    "line_y": [
+     0.675,
+     0.725,
+     0.775
+    ],
+    "box": {
+     "x": 0.47,
+     "y": 0.725,
+     "width": 0.82
+    },
+    "texts": [
+     "Supercalifragilistic",
+     "words",
+     "never",
+     "fit",
+     "nicely",
+     "on",
+     "vertical",
+     "video",
+     "screens",
+     "at",
+     "all"
+    ]
+   }
+  },
+  {
+   "preset": "clean",
+   "overrides": {
+    "box": {
+     "x": 0.95,
+     "y": 0.99,
+     "width": 1.0
+    }
+   },
+   "aspect": 1.7777777777777777,
+   "profile": "master",
+   "words": [
+    "Discipline",
+    "is",
+    "not",
+    "a",
+    "feeling."
+   ],
+   "expected": {
+    "lines": [
+     [
+      0,
+      1,
+      2,
+      3,
+      4
+     ]
+    ],
+    "line_y": [
+     0.895
+    ],
+    "box": {
+     "x": 0.5,
+     "y": 0.895,
+     "width": 0.9
+    },
+    "texts": [
+     "Discipline",
+     "is",
+     "not",
+     "a",
+     "feeling."
+    ]
+   }
+  },
+  {
+   "preset": "clean",
+   "overrides": {
+    "box": {
+     "x": 0.95,
+     "y": 0.99,
+     "width": 1.0
+    }
+   },
+   "aspect": 1.7777777777777777,
+   "profile": "master",
+   "words": [
+    "pacing,",
+    "and",
+    "standalone",
+    "structure",
+    "to",
+    "propose",
+    "boundaries,",
+    "and",
+    "then",
+    "you",
+    "decide"
+   ],
+   "expected": {
+    "lines": [
+     [
+      0,
+      1,
+      2
+     ],
+     [
+      3,
+      4,
+      5
+     ],
+     [
+      6,
+      7,
+      8,
+      9,
+      10
+     ]
+    ],
+    "line_y": [
+     0.795,
+     0.845,
+     0.895
+    ],
+    "box": {
+     "x": 0.5,
+     "y": 0.845,
+     "width": 0.9
+    },
+    "texts": [
+     "pacing,",
+     "and",
+     "standalone",
+     "structure",
+     "to",
+     "propose",
+     "boundaries,",
+     "and",
+     "then",
+     "you",
+     "decide"
+    ]
+   }
+  },
+  {
+   "preset": "clean",
+   "overrides": {
+    "box": {
+     "x": 0.95,
+     "y": 0.99,
+     "width": 1.0
+    }
+   },
+   "aspect": 1.7777777777777777,
+   "profile": "master",
+   "words": [
+    "REAL",
+    "IQ",
+    "LOOKS",
+    "AT"
+   ],
+   "expected": {
+    "lines": [
+     [
+      0,
+      1,
+      2,
+      3
+     ]
+    ],
+    "line_y": [
+     0.895
+    ],
+    "box": {
+     "x": 0.5,
+     "y": 0.895,
+     "width": 0.9
+    },
+    "texts": [
+     "REAL",
+     "IQ",
+     "LOOKS",
+     "AT"
+    ]
+   }
+  },
+  {
+   "preset": "clean",
+   "overrides": {
+    "box": {
+     "x": 0.95,
+     "y": 0.99,
+     "width": 1.0
+    }
+   },
+   "aspect": 1.7777777777777777,
+   "profile": "master",
+   "words": [
+    "I"
+   ],
+   "expected": {
+    "lines": [
+     [
+      0
+     ]
+    ],
+    "line_y": [
+     0.895
+    ],
+    "box": {
+     "x": 0.5,
+     "y": 0.895,
+     "width": 0.9
+    },
+    "texts": [
+     "I"
+    ]
+   }
+  },
+  {
+   "preset": "clean",
+   "overrides": {
+    "box": {
+     "x": 0.95,
+     "y": 0.99,
+     "width": 1.0
+    }
+   },
+   "aspect": 1.7777777777777777,
+   "profile": "master",
+   "words": [
+    "Supercalifragilistic",
+    "words",
+    "never",
+    "fit",
+    "nicely",
+    "on",
+    "vertical",
+    "video",
+    "screens",
+    "at",
+    "all"
+   ],
+   "expected": {
+    "lines": [
+     [
+      0,
+      1
+     ],
+     [
+      2,
+      3,
+      4,
+      5,
+      6
+     ],
+     [
+      7,
+      8,
+      9,
+      10
+     ]
+    ],
+    "line_y": [
+     0.795,
+     0.845,
+     0.895
+    ],
+    "box": {
+     "x": 0.5,
+     "y": 0.845,
+     "width": 0.9
+    },
+    "texts": [
+     "Supercalifragilistic",
+     "words",
+     "never",
+     "fit",
+     "nicely",
+     "on",
+     "vertical",
+     "video",
+     "screens",
+     "at",
+     "all"
+    ]
+   }
+  },
+  {
+   "preset": "clean",
+   "overrides": {
+    "font": {
+     "size": 0.03
+    },
+    "align": "left"
+   },
+   "aspect": 0.5625,
+   "profile": "tiktok",
+   "words": [
+    "Discipline",
+    "is",
+    "not",
+    "a",
+    "feeling."
+   ],
+   "expected": {
+    "lines": [
+     [
+      0,
+      1
+     ],
+     [
+      2,
+      3,
+      4
+     ]
+    ],
+    "line_y": [
+     0.72125,
+     0.75875
+    ],
+    "box": {
+     "x": 0.45,
+     "y": 0.74,
+     "width": 0.78
+    },
+    "texts": [
+     "Discipline",
+     "is",
+     "not",
+     "a",
+     "feeling."
+    ]
+   }
+  },
+  {
+   "preset": "clean",
+   "overrides": {
+    "font": {
+     "size": 0.03
+    },
+    "align": "left"
+   },
+   "aspect": 0.5625,
+   "profile": "tiktok",
+   "words": [
+    "pacing,",
+    "and",
+    "standalone",
+    "structure",
+    "to",
+    "propose",
+    "boundaries,",
+    "and",
+    "then",
+    "you",
+    "decide"
+   ],
+   "expected": {
+    "lines": [
+     [
+      0,
+      1
+     ],
+     [
+      2,
+      3
+     ],
+     [
+      4,
+      5,
+      6
+     ],
+     [
+      7,
+      8,
+      9,
+      10
+     ]
+    ],
+    "line_y": [
+     0.64875,
+     0.68625,
+     0.72375,
+     0.76125
+    ],
+    "box": {
+     "x": 0.45,
+     "y": 0.705,
+     "width": 0.78
+    },
+    "texts": [
+     "pacing,",
+     "and",
+     "standalone",
+     "structure",
+     "to",
+     "propose",
+     "boundaries,",
+     "and",
+     "then",
+     "you",
+     "decide"
+    ]
+   }
+  },
+  {
+   "preset": "clean",
+   "overrides": {
+    "font": {
+     "size": 0.03
+    },
+    "align": "left"
+   },
+   "aspect": 0.5625,
+   "profile": "tiktok",
+   "words": [
+    "REAL",
+    "IQ",
+    "LOOKS",
+    "AT"
+   ],
+   "expected": {
+    "lines": [
+     [
+      0,
+      1,
+      2,
+      3
+     ]
+    ],
+    "line_y": [
+     0.74
+    ],
+    "box": {
+     "x": 0.45,
+     "y": 0.74,
+     "width": 0.78
+    },
+    "texts": [
+     "REAL",
+     "IQ",
+     "LOOKS",
+     "AT"
+    ]
+   }
+  },
+  {
+   "preset": "clean",
+   "overrides": {
+    "font": {
+     "size": 0.03
+    },
+    "align": "left"
+   },
+   "aspect": 0.5625,
+   "profile": "tiktok",
+   "words": [
+    "I"
+   ],
+   "expected": {
+    "lines": [
+     [
+      0
+     ]
+    ],
+    "line_y": [
+     0.74
+    ],
+    "box": {
+     "x": 0.45,
+     "y": 0.74,
+     "width": 0.78
+    },
+    "texts": [
+     "I"
+    ]
+   }
+  },
+  {
+   "preset": "clean",
+   "overrides": {
+    "font": {
+     "size": 0.03
+    },
+    "align": "left"
+   },
+   "aspect": 0.5625,
+   "profile": "tiktok",
+   "words": [
+    "Supercalifragilistic",
+    "words",
+    "never",
+    "fit",
+    "nicely",
+    "on",
+    "vertical",
+    "video",
+    "screens",
+    "at",
+    "all"
+   ],
+   "expected": {
+    "lines": [
+     [
+      0
+     ],
+     [
+      1,
+      2,
+      3
+     ],
+     [
+      4,
+      5,
+      6
+     ],
+     [
+      7,
+      8,
+      9,
+      10
+     ]
+    ],
+    "line_y": [
+     0.64875,
+     0.68625,
+     0.72375,
+     0.76125
+    ],
+    "box": {
+     "x": 0.45,
+     "y": 0.705,
+     "width": 0.78
+    },
+    "texts": [
+     "Supercalifragilistic",
+     "words",
+     "never",
+     "fit",
+     "nicely",
+     "on",
+     "vertical",
+     "video",
+     "screens",
+     "at",
+     "all"
+    ]
+   }
+  },
+  {
+   "preset": "clean",
+   "overrides": {
+    "font": {
+     "size": 0.03
+    },
+    "align": "left"
+   },
+   "aspect": 1.0,
+   "profile": "instagram_reels",
+   "words": [
+    "Discipline",
+    "is",
+    "not",
+    "a",
+    "feeling."
+   ],
+   "expected": {
+    "lines": [
+     [
+      0,
+      1,
+      2,
+      3,
+      4
+     ]
+    ],
+    "line_y": [
+     0.74
+    ],
+    "box": {
+     "x": 0.47,
+     "y": 0.74,
+     "width": 0.82
+    },
+    "texts": [
+     "Discipline",
+     "is",
+     "not",
+     "a",
+     "feeling."
+    ]
+   }
+  },
+  {
+   "preset": "clean",
+   "overrides": {
+    "font": {
+     "size": 0.03
+    },
+    "align": "left"
+   },
+   "aspect": 1.0,
+   "profile": "instagram_reels",
+   "words": [
+    "pacing,",
+    "and",
+    "standalone",
+    "structure",
+    "to",
+    "propose",
+    "boundaries,",
+    "and",
+    "then",
+    "you",
+    "decide"
+   ],
+   "expected": {
+    "lines": [
+     [
+      0,
+      1,
+      2
+     ],
+     [
+      3,
+      4,
+      5
+     ],
+     [
+      6,
+      7,
+      8,
+      9,
+      10
+     ]
+    ],
+    "line_y": [
+     0.7025,
+     0.74,
+     0.7775
+    ],
+    "box": {
+     "x": 0.47,
+     "y": 0.74,
+     "width": 0.82
+    },
+    "texts": [
+     "pacing,",
+     "and",
+     "standalone",
+     "structure",
+     "to",
+     "propose",
+     "boundaries,",
+     "and",
+     "then",
+     "you",
+     "decide"
+    ]
+   }
+  },
+  {
+   "preset": "clean",
+   "overrides": {
+    "font": {
+     "size": 0.03
+    },
+    "align": "left"
+   },
+   "aspect": 1.0,
+   "profile": "instagram_reels",
+   "words": [
+    "REAL",
+    "IQ",
+    "LOOKS",
+    "AT"
+   ],
+   "expected": {
+    "lines": [
+     [
+      0,
+      1,
+      2,
+      3
+     ]
+    ],
+    "line_y": [
+     0.74
+    ],
+    "box": {
+     "x": 0.47,
+     "y": 0.74,
+     "width": 0.82
+    },
+    "texts": [
+     "REAL",
+     "IQ",
+     "LOOKS",
+     "AT"
+    ]
+   }
+  },
+  {
+   "preset": "clean",
+   "overrides": {
+    "font": {
+     "size": 0.03
+    },
+    "align": "left"
+   },
+   "aspect": 1.0,
+   "profile": "instagram_reels",
+   "words": [
+    "I"
+   ],
+   "expected": {
+    "lines": [
+     [
+      0
+     ]
+    ],
+    "line_y": [
+     0.74
+    ],
+    "box": {
+     "x": 0.47,
+     "y": 0.74,
+     "width": 0.82
+    },
+    "texts": [
+     "I"
+    ]
+   }
+  },
+  {
+   "preset": "clean",
+   "overrides": {
+    "font": {
+     "size": 0.03
+    },
+    "align": "left"
+   },
+   "aspect": 1.0,
+   "profile": "instagram_reels",
+   "words": [
+    "Supercalifragilistic",
+    "words",
+    "never",
+    "fit",
+    "nicely",
+    "on",
+    "vertical",
+    "video",
+    "screens",
+    "at",
+    "all"
+   ],
+   "expected": {
+    "lines": [
+     [
+      0,
+      1
+     ],
+     [
+      2,
+      3,
+      4,
+      5,
+      6
+     ],
+     [
+      7,
+      8,
+      9,
+      10
+     ]
+    ],
+    "line_y": [
+     0.7025,
+     0.74,
+     0.7775
+    ],
+    "box": {
+     "x": 0.47,
+     "y": 0.74,
+     "width": 0.82
+    },
+    "texts": [
+     "Supercalifragilistic",
+     "words",
+     "never",
+     "fit",
+     "nicely",
+     "on",
+     "vertical",
+     "video",
+     "screens",
+     "at",
+     "all"
+    ]
+   }
+  },
+  {
+   "preset": "clean",
+   "overrides": {
+    "font": {
+     "size": 0.03
+    },
+    "align": "left"
+   },
+   "aspect": 1.7777777777777777,
+   "profile": "master",
+   "words": [
+    "Discipline",
+    "is",
+    "not",
+    "a",
+    "feeling."
+   ],
+   "expected": {
+    "lines": [
+     [
+      0,
+      1,
+      2,
+      3,
+      4
+     ]
+    ],
+    "line_y": [
+     0.74
+    ],
+    "box": {
+     "x": 0.5,
+     "y": 0.74,
+     "width": 0.84
+    },
+    "texts": [
+     "Discipline",
+     "is",
+     "not",
+     "a",
+     "feeling."
+    ]
+   }
+  },
+  {
+   "preset": "clean",
+   "overrides": {
+    "font": {
+     "size": 0.03
+    },
+    "align": "left"
+   },
+   "aspect": 1.7777777777777777,
+   "profile": "master",
+   "words": [
+    "pacing,",
+    "and",
+    "standalone",
+    "structure",
+    "to",
+    "propose",
+    "boundaries,",
+    "and",
+    "then",
+    "you",
+    "decide"
+   ],
+   "expected": {
+    "lines": [
+     [
+      0,
+      1,
+      2
+     ],
+     [
+      3,
+      4,
+      5
+     ],
+     [
+      6,
+      7,
+      8,
+      9,
+      10
+     ]
+    ],
+    "line_y": [
+     0.7025,
+     0.74,
+     0.7775
+    ],
+    "box": {
+     "x": 0.5,
+     "y": 0.74,
+     "width": 0.84
+    },
+    "texts": [
+     "pacing,",
+     "and",
+     "standalone",
+     "structure",
+     "to",
+     "propose",
+     "boundaries,",
+     "and",
+     "then",
+     "you",
+     "decide"
+    ]
+   }
+  },
+  {
+   "preset": "clean",
+   "overrides": {
+    "font": {
+     "size": 0.03
+    },
+    "align": "left"
+   },
+   "aspect": 1.7777777777777777,
+   "profile": "master",
+   "words": [
+    "REAL",
+    "IQ",
+    "LOOKS",
+    "AT"
+   ],
+   "expected": {
+    "lines": [
+     [
+      0,
+      1,
+      2,
+      3
+     ]
+    ],
+    "line_y": [
+     0.74
+    ],
+    "box": {
+     "x": 0.5,
+     "y": 0.74,
+     "width": 0.84
+    },
+    "texts": [
+     "REAL",
+     "IQ",
+     "LOOKS",
+     "AT"
+    ]
+   }
+  },
+  {
+   "preset": "clean",
+   "overrides": {
+    "font": {
+     "size": 0.03
+    },
+    "align": "left"
+   },
+   "aspect": 1.7777777777777777,
+   "profile": "master",
+   "words": [
+    "I"
+   ],
+   "expected": {
+    "lines": [
+     [
+      0
+     ]
+    ],
+    "line_y": [
+     0.74
+    ],
+    "box": {
+     "x": 0.5,
+     "y": 0.74,
+     "width": 0.84
+    },
+    "texts": [
+     "I"
+    ]
+   }
+  },
+  {
+   "preset": "clean",
+   "overrides": {
+    "font": {
+     "size": 0.03
+    },
+    "align": "left"
+   },
+   "aspect": 1.7777777777777777,
+   "profile": "master",
+   "words": [
+    "Supercalifragilistic",
+    "words",
+    "never",
+    "fit",
+    "nicely",
+    "on",
+    "vertical",
+    "video",
+    "screens",
+    "at",
+    "all"
+   ],
+   "expected": {
+    "lines": [
+     [
+      0,
+      1
+     ],
+     [
+      2,
+      3,
+      4,
+      5,
+      6
+     ],
+     [
+      7,
+      8,
+      9,
+      10
+     ]
+    ],
+    "line_y": [
+     0.7025,
+     0.74,
+     0.7775
+    ],
+    "box": {
+     "x": 0.5,
+     "y": 0.74,
+     "width": 0.84
+    },
+    "texts": [
+     "Supercalifragilistic",
+     "words",
+     "never",
+     "fit",
+     "nicely",
+     "on",
+     "vertical",
+     "video",
+     "screens",
+     "at",
+     "all"
+    ]
+   }
+  },
+  {
+   "preset": "karaoke",
+   "overrides": {},
+   "aspect": 0.5625,
+   "profile": "tiktok",
+   "words": [
+    "Discipline",
+    "is",
+    "not",
+    "a",
+    "feeling."
+   ],
+   "expected": {
+    "lines": [
+     [
+      0,
+      1
+     ],
+     [
+      2,
+      3,
+      4
+     ]
+    ],
+    "line_y": [
+     0.6301,
+     0.6899
+    ],
+    "box": {
+     "x": 0.45,
+     "y": 0.66,
+     "width": 0.78
+    },
+    "texts": [
+     "Discipline",
+     "is",
+     "not",
+     "a",
+     "feeling."
+    ]
+   }
+  },
+  {
+   "preset": "karaoke",
+   "overrides": {},
+   "aspect": 0.5625,
+   "profile": "tiktok",
+   "words": [
+    "pacing,",
+    "and",
+    "standalone",
+    "structure",
+    "to",
+    "propose",
+    "boundaries,",
+    "and",
+    "then",
+    "you",
+    "decide"
+   ],
+   "expected": {
+    "lines": [
+     [
+      0,
+      1
+     ],
+     [
+      2
+     ],
+     [
+      3
+     ],
+     [
+      4,
+      5
+     ],
+     [
+      6,
+      7
+     ],
+     [
+      8,
+      9,
+      10
+     ]
+    ],
+    "line_y": [
+     0.4511,
+     0.5109,
+     0.5707,
+     0.6305,
+     0.6903,
+     0.7501
+    ],
+    "box": {
+     "x": 0.45,
+     "y": 0.6006,
+     "width": 0.78
+    },
+    "texts": [
+     "pacing,",
+     "and",
+     "standalone",
+     "structure",
+     "to",
+     "propose",
+     "boundaries,",
+     "and",
+     "then",
+     "you",
+     "decide"
+    ]
+   }
+  },
+  {
+   "preset": "karaoke",
+   "overrides": {},
+   "aspect": 0.5625,
+   "profile": "tiktok",
+   "words": [
+    "REAL",
+    "IQ",
+    "LOOKS",
+    "AT"
+   ],
+   "expected": {
+    "lines": [
+     [
+      0,
+      1
+     ],
+     [
+      2,
+      3
+     ]
+    ],
+    "line_y": [
+     0.6301,
+     0.6899
+    ],
+    "box": {
+     "x": 0.45,
+     "y": 0.66,
+     "width": 0.78
+    },
+    "texts": [
+     "REAL",
+     "IQ",
+     "LOOKS",
+     "AT"
+    ]
+   }
+  },
+  {
+   "preset": "karaoke",
+   "overrides": {},
+   "aspect": 0.5625,
+   "profile": "tiktok",
+   "words": [
+    "I"
+   ],
+   "expected": {
+    "lines": [
+     [
+      0
+     ]
+    ],
+    "line_y": [
+     0.66
+    ],
+    "box": {
+     "x": 0.45,
+     "y": 0.66,
+     "width": 0.78
+    },
+    "texts": [
+     "I"
+    ]
+   }
+  },
+  {
+   "preset": "karaoke",
+   "overrides": {},
+   "aspect": 0.5625,
+   "profile": "tiktok",
+   "words": [
+    "Supercalifragilistic",
+    "words",
+    "never",
+    "fit",
+    "nicely",
+    "on",
+    "vertical",
+    "video",
+    "screens",
+    "at",
+    "all"
+   ],
+   "expected": {
+    "lines": [
+     [
+      0
+     ],
+     [
+      1
+     ],
+     [
+      2,
+      3
+     ],
+     [
+      4,
+      5,
+      6
+     ],
+     [
+      7,
+      8,
+      9,
+      10
+     ]
+    ],
+    "line_y": [
+     0.5109,
+     0.5707,
+     0.6305,
+     0.6903,
+     0.7501
+    ],
+    "box": {
+     "x": 0.45,
+     "y": 0.6305,
+     "width": 0.78
+    },
+    "texts": [
+     "Supercalifragilistic",
+     "words",
+     "never",
+     "fit",
+     "nicely",
+     "on",
+     "vertical",
+     "video",
+     "screens",
+     "at",
+     "all"
+    ]
+   }
+  },
+  {
+   "preset": "karaoke",
+   "overrides": {},
+   "aspect": 1.0,
+   "profile": "instagram_reels",
+   "words": [
+    "Discipline",
+    "is",
+    "not",
+    "a",
+    "feeling."
+   ],
+   "expected": {
+    "lines": [
+     [
+      0,
+      1
+     ],
+     [
+      2,
+      3,
+      4
+     ]
+    ],
+    "line_y": [
+     0.6301,
+     0.6899
+    ],
+    "box": {
+     "x": 0.47,
+     "y": 0.66,
+     "width": 0.82
+    },
+    "texts": [
+     "Discipline",
+     "is",
+     "not",
+     "a",
+     "feeling."
+    ]
+   }
+  },
+  {
+   "preset": "karaoke",
+   "overrides": {},
+   "aspect": 1.0,
+   "profile": "instagram_reels",
+   "words": [
+    "pacing,",
+    "and",
+    "standalone",
+    "structure",
+    "to",
+    "propose",
+    "boundaries,",
+    "and",
+    "then",
+    "you",
+    "decide"
+   ],
+   "expected": {
+    "lines": [
+     [
+      0,
+      1
+     ],
+     [
+      2,
+      3
+     ],
+     [
+      4,
+      5,
+      6
+     ],
+     [
+      7,
+      8,
+      9,
+      10
+     ]
+    ],
+    "line_y": [
+     0.5703,
+     0.6301,
+     0.6899,
+     0.7497
+    ],
+    "box": {
+     "x": 0.47,
+     "y": 0.66,
+     "width": 0.82
+    },
+    "texts": [
+     "pacing,",
+     "and",
+     "standalone",
+     "structure",
+     "to",
+     "propose",
+     "boundaries,",
+     "and",
+     "then",
+     "you",
+     "decide"
+    ]
+   }
+  },
+  {
+   "preset": "karaoke",
+   "overrides": {},
+   "aspect": 1.0,
+   "profile": "instagram_reels",
+   "words": [
+    "REAL",
+    "IQ",
+    "LOOKS",
+    "AT"
+   ],
+   "expected": {
+    "lines": [
+     [
+      0,
+      1,
+      2,
+      3
+     ]
+    ],
+    "line_y": [
+     0.66
+    ],
+    "box": {
+     "x": 0.47,
+     "y": 0.66,
+     "width": 0.82
+    },
+    "texts": [
+     "REAL",
+     "IQ",
+     "LOOKS",
+     "AT"
+    ]
+   }
+  },
+  {
+   "preset": "karaoke",
+   "overrides": {},
+   "aspect": 1.0,
+   "profile": "instagram_reels",
+   "words": [
+    "I"
+   ],
+   "expected": {
+    "lines": [
+     [
+      0
+     ]
+    ],
+    "line_y": [
+     0.66
+    ],
+    "box": {
+     "x": 0.47,
+     "y": 0.66,
+     "width": 0.82
+    },
+    "texts": [
+     "I"
+    ]
+   }
+  },
+  {
+   "preset": "karaoke",
+   "overrides": {},
+   "aspect": 1.0,
+   "profile": "instagram_reels",
+   "words": [
+    "Supercalifragilistic",
+    "words",
+    "never",
+    "fit",
+    "nicely",
+    "on",
+    "vertical",
+    "video",
+    "screens",
+    "at",
+    "all"
+   ],
+   "expected": {
+    "lines": [
+     [
+      0
+     ],
+     [
+      1,
+      2,
+      3
+     ],
+     [
+      4,
+      5,
+      6
+     ],
+     [
+      7,
+      8,
+      9,
+      10
+     ]
+    ],
+    "line_y": [
+     0.5703,
+     0.6301,
+     0.6899,
+     0.7497
+    ],
+    "box": {
+     "x": 0.47,
+     "y": 0.66,
+     "width": 0.82
+    },
+    "texts": [
+     "Supercalifragilistic",
+     "words",
+     "never",
+     "fit",
+     "nicely",
+     "on",
+     "vertical",
+     "video",
+     "screens",
+     "at",
+     "all"
+    ]
+   }
+  },
+  {
+   "preset": "karaoke",
+   "overrides": {},
+   "aspect": 1.7777777777777777,
+   "profile": "master",
+   "words": [
+    "Discipline",
+    "is",
+    "not",
+    "a",
+    "feeling."
+   ],
+   "expected": {
+    "lines": [
+     [
+      0,
+      1
+     ],
+     [
+      2,
+      3,
+      4
+     ]
+    ],
+    "line_y": [
+     0.6301,
+     0.6899
+    ],
+    "box": {
+     "x": 0.5,
+     "y": 0.66,
+     "width": 0.86
+    },
+    "texts": [
+     "Discipline",
+     "is",
+     "not",
+     "a",
+     "feeling."
+    ]
+   }
+  },
+  {
+   "preset": "karaoke",
+   "overrides": {},
+   "aspect": 1.7777777777777777,
+   "profile": "master",
+   "words": [
+    "pacing,",
+    "and",
+    "standalone",
+    "structure",
+    "to",
+    "propose",
+    "boundaries,",
+    "and",
+    "then",
+    "you",
+    "decide"
+   ],
+   "expected": {
+    "lines": [
+     [
+      0,
+      1
+     ],
+     [
+      2,
+      3
+     ],
+     [
+      4,
+      5,
+      6
+     ],
+     [
+      7,
+      8,
+      9,
+      10
+     ]
+    ],
+    "line_y": [
+     0.5703,
+     0.6301,
+     0.6899,
+     0.7497
+    ],
+    "box": {
+     "x": 0.5,
+     "y": 0.66,
+     "width": 0.86
+    },
+    "texts": [
+     "pacing,",
+     "and",
+     "standalone",
+     "structure",
+     "to",
+     "propose",
+     "boundaries,",
+     "and",
+     "then",
+     "you",
+     "decide"
+    ]
+   }
+  },
+  {
+   "preset": "karaoke",
+   "overrides": {},
+   "aspect": 1.7777777777777777,
+   "profile": "master",
+   "words": [
+    "REAL",
+    "IQ",
+    "LOOKS",
+    "AT"
+   ],
+   "expected": {
+    "lines": [
+     [
+      0,
+      1,
+      2,
+      3
+     ]
+    ],
+    "line_y": [
+     0.66
+    ],
+    "box": {
+     "x": 0.5,
+     "y": 0.66,
+     "width": 0.86
+    },
+    "texts": [
+     "REAL",
+     "IQ",
+     "LOOKS",
+     "AT"
+    ]
+   }
+  },
+  {
+   "preset": "karaoke",
+   "overrides": {},
+   "aspect": 1.7777777777777777,
+   "profile": "master",
+   "words": [
+    "I"
+   ],
+   "expected": {
+    "lines": [
+     [
+      0
+     ]
+    ],
+    "line_y": [
+     0.66
+    ],
+    "box": {
+     "x": 0.5,
+     "y": 0.66,
+     "width": 0.86
+    },
+    "texts": [
+     "I"
+    ]
+   }
+  },
+  {
+   "preset": "karaoke",
+   "overrides": {},
+   "aspect": 1.7777777777777777,
+   "profile": "master",
+   "words": [
+    "Supercalifragilistic",
+    "words",
+    "never",
+    "fit",
+    "nicely",
+    "on",
+    "vertical",
+    "video",
+    "screens",
+    "at",
+    "all"
+   ],
+   "expected": {
+    "lines": [
+     [
+      0
+     ],
+     [
+      1,
+      2,
+      3
+     ],
+     [
+      4,
+      5,
+      6
+     ],
+     [
+      7,
+      8,
+      9,
+      10
+     ]
+    ],
+    "line_y": [
+     0.5703,
+     0.6301,
+     0.6899,
+     0.7497
+    ],
+    "box": {
+     "x": 0.5,
+     "y": 0.66,
+     "width": 0.86
+    },
+    "texts": [
+     "Supercalifragilistic",
+     "words",
+     "never",
+     "fit",
+     "nicely",
+     "on",
+     "vertical",
+     "video",
+     "screens",
+     "at",
+     "all"
+    ]
+   }
+  },
+  {
+   "preset": "karaoke",
+   "overrides": {
+    "box": {
+     "x": 0.95,
+     "y": 0.99,
+     "width": 1.0
+    }
+   },
+   "aspect": 0.5625,
+   "profile": "tiktok",
+   "words": [
+    "Discipline",
+    "is",
+    "not",
+    "a",
+    "feeling."
+   ],
+   "expected": {
+    "lines": [
+     [
+      0,
+      1
+     ],
+     [
+      2,
+      3,
+      4
+     ]
+    ],
+    "line_y": [
+     0.6903,
+     0.7501
+    ],
+    "box": {
+     "x": 0.45,
+     "y": 0.7202,
+     "width": 0.78
+    },
+    "texts": [
+     "Discipline",
+     "is",
+     "not",
+     "a",
+     "feeling."
+    ]
+   }
+  },
+  {
+   "preset": "karaoke",
+   "overrides": {
+    "box": {
+     "x": 0.95,
+     "y": 0.99,
+     "width": 1.0
+    }
+   },
+   "aspect": 0.5625,
+   "profile": "tiktok",
+   "words": [
+    "pacing,",
+    "and",
+    "standalone",
+    "structure",
+    "to",
+    "propose",
+    "boundaries,",
+    "and",
+    "then",
+    "you",
+    "decide"
+   ],
+   "expected": {
+    "lines": [
+     [
+      0,
+      1
+     ],
+     [
+      2
+     ],
+     [
+      3
+     ],
+     [
+      4,
+      5
+     ],
+     [
+      6,
+      7
+     ],
+     [
+      8,
+      9,
+      10
+     ]
+    ],
+    "line_y": [
+     0.4511,
+     0.5109,
+     0.5707,
+     0.6305,
+     0.6903,
+     0.7501
+    ],
+    "box": {
+     "x": 0.45,
+     "y": 0.6006,
+     "width": 0.78
+    },
+    "texts": [
+     "pacing,",
+     "and",
+     "standalone",
+     "structure",
+     "to",
+     "propose",
+     "boundaries,",
+     "and",
+     "then",
+     "you",
+     "decide"
+    ]
+   }
+  },
+  {
+   "preset": "karaoke",
+   "overrides": {
+    "box": {
+     "x": 0.95,
+     "y": 0.99,
+     "width": 1.0
+    }
+   },
+   "aspect": 0.5625,
+   "profile": "tiktok",
+   "words": [
+    "REAL",
+    "IQ",
+    "LOOKS",
+    "AT"
+   ],
+   "expected": {
+    "lines": [
+     [
+      0,
+      1
+     ],
+     [
+      2,
+      3
+     ]
+    ],
+    "line_y": [
+     0.6903,
+     0.7501
+    ],
+    "box": {
+     "x": 0.45,
+     "y": 0.7202,
+     "width": 0.78
+    },
+    "texts": [
+     "REAL",
+     "IQ",
+     "LOOKS",
+     "AT"
+    ]
+   }
+  },
+  {
+   "preset": "karaoke",
+   "overrides": {
+    "box": {
+     "x": 0.95,
+     "y": 0.99,
+     "width": 1.0
+    }
+   },
+   "aspect": 0.5625,
+   "profile": "tiktok",
+   "words": [
+    "I"
+   ],
+   "expected": {
+    "lines": [
+     [
+      0
+     ]
+    ],
+    "line_y": [
+     0.7501
+    ],
+    "box": {
+     "x": 0.45,
+     "y": 0.7501,
+     "width": 0.78
+    },
+    "texts": [
+     "I"
+    ]
+   }
+  },
+  {
+   "preset": "karaoke",
+   "overrides": {
+    "box": {
+     "x": 0.95,
+     "y": 0.99,
+     "width": 1.0
+    }
+   },
+   "aspect": 0.5625,
+   "profile": "tiktok",
+   "words": [
+    "Supercalifragilistic",
+    "words",
+    "never",
+    "fit",
+    "nicely",
+    "on",
+    "vertical",
+    "video",
+    "screens",
+    "at",
+    "all"
+   ],
+   "expected": {
+    "lines": [
+     [
+      0
+     ],
+     [
+      1
+     ],
+     [
+      2,
+      3
+     ],
+     [
+      4,
+      5,
+      6
+     ],
+     [
+      7,
+      8,
+      9,
+      10
+     ]
+    ],
+    "line_y": [
+     0.5109,
+     0.5707,
+     0.6305,
+     0.6903,
+     0.7501
+    ],
+    "box": {
+     "x": 0.45,
+     "y": 0.6305,
+     "width": 0.78
+    },
+    "texts": [
+     "Supercalifragilistic",
+     "words",
+     "never",
+     "fit",
+     "nicely",
+     "on",
+     "vertical",
+     "video",
+     "screens",
+     "at",
+     "all"
+    ]
+   }
+  },
+  {
+   "preset": "karaoke",
+   "overrides": {
+    "box": {
+     "x": 0.95,
+     "y": 0.99,
+     "width": 1.0
+    }
+   },
+   "aspect": 1.0,
+   "profile": "instagram_reels",
+   "words": [
+    "Discipline",
+    "is",
+    "not",
+    "a",
+    "feeling."
+   ],
+   "expected": {
+    "lines": [
+     [
+      0,
+      1
+     ],
+     [
+      2,
+      3,
+      4
+     ]
+    ],
+    "line_y": [
+     0.7103,
+     0.7701
+    ],
+    "box": {
+     "x": 0.47,
+     "y": 0.7402,
+     "width": 0.82
+    },
+    "texts": [
+     "Discipline",
+     "is",
+     "not",
+     "a",
+     "feeling."
+    ]
+   }
+  },
+  {
+   "preset": "karaoke",
+   "overrides": {
+    "box": {
+     "x": 0.95,
+     "y": 0.99,
+     "width": 1.0
+    }
+   },
+   "aspect": 1.0,
+   "profile": "instagram_reels",
+   "words": [
+    "pacing,",
+    "and",
+    "standalone",
+    "structure",
+    "to",
+    "propose",
+    "boundaries,",
+    "and",
+    "then",
+    "you",
+    "decide"
+   ],
+   "expected": {
+    "lines": [
+     [
+      0,
+      1
+     ],
+     [
+      2,
+      3
+     ],
+     [
+      4,
+      5,
+      6
+     ],
+     [
+      7,
+      8,
+      9,
+      10
+     ]
+    ],
+    "line_y": [
+     0.5907,
+     0.6505,
+     0.7103,
+     0.7701
+    ],
+    "box": {
+     "x": 0.47,
+     "y": 0.6804,
+     "width": 0.82
+    },
+    "texts": [
+     "pacing,",
+     "and",
+     "standalone",
+     "structure",
+     "to",
+     "propose",
+     "boundaries,",
+     "and",
+     "then",
+     "you",
+     "decide"
+    ]
+   }
+  },
+  {
+   "preset": "karaoke",
+   "overrides": {
+    "box": {
+     "x": 0.95,
+     "y": 0.99,
+     "width": 1.0
+    }
+   },
+   "aspect": 1.0,
+   "profile": "instagram_reels",
+   "words": [
+    "REAL",
+    "IQ",
+    "LOOKS",
+    "AT"
+   ],
+   "expected": {
+    "lines": [
+     [
+      0,
+      1,
+      2,
+      3
+     ]
+    ],
+    "line_y": [
+     0.7701
+    ],
+    "box": {
+     "x": 0.47,
+     "y": 0.7701,
+     "width": 0.82
+    },
+    "texts": [
+     "REAL",
+     "IQ",
+     "LOOKS",
+     "AT"
+    ]
+   }
+  },
+  {
+   "preset": "karaoke",
+   "overrides": {
+    "box": {
+     "x": 0.95,
+     "y": 0.99,
+     "width": 1.0
+    }
+   },
+   "aspect": 1.0,
+   "profile": "instagram_reels",
+   "words": [
+    "I"
+   ],
+   "expected": {
+    "lines": [
+     [
+      0
+     ]
+    ],
+    "line_y": [
+     0.7701
+    ],
+    "box": {
+     "x": 0.47,
+     "y": 0.7701,
+     "width": 0.82
+    },
+    "texts": [
+     "I"
+    ]
+   }
+  },
+  {
+   "preset": "karaoke",
+   "overrides": {
+    "box": {
+     "x": 0.95,
+     "y": 0.99,
+     "width": 1.0
+    }
+   },
+   "aspect": 1.0,
+   "profile": "instagram_reels",
+   "words": [
+    "Supercalifragilistic",
+    "words",
+    "never",
+    "fit",
+    "nicely",
+    "on",
+    "vertical",
+    "video",
+    "screens",
+    "at",
+    "all"
+   ],
+   "expected": {
+    "lines": [
+     [
+      0
+     ],
+     [
+      1,
+      2,
+      3
+     ],
+     [
+      4,
+      5,
+      6
+     ],
+     [
+      7,
+      8,
+      9,
+      10
+     ]
+    ],
+    "line_y": [
+     0.5907,
+     0.6505,
+     0.7103,
+     0.7701
+    ],
+    "box": {
+     "x": 0.47,
+     "y": 0.6804,
+     "width": 0.82
+    },
+    "texts": [
+     "Supercalifragilistic",
+     "words",
+     "never",
+     "fit",
+     "nicely",
+     "on",
+     "vertical",
+     "video",
+     "screens",
+     "at",
+     "all"
+    ]
+   }
+  },
+  {
+   "preset": "karaoke",
+   "overrides": {
+    "box": {
+     "x": 0.95,
+     "y": 0.99,
+     "width": 1.0
+    }
+   },
+   "aspect": 1.7777777777777777,
+   "profile": "master",
+   "words": [
+    "Discipline",
+    "is",
+    "not",
+    "a",
+    "feeling."
+   ],
+   "expected": {
+    "lines": [
+     [
+      0,
+      1
+     ],
+     [
+      2,
+      3,
+      4
+     ]
+    ],
+    "line_y": [
+     0.8303,
+     0.8901
+    ],
+    "box": {
+     "x": 0.5,
+     "y": 0.8602,
+     "width": 0.9
+    },
+    "texts": [
+     "Discipline",
+     "is",
+     "not",
+     "a",
+     "feeling."
+    ]
+   }
+  },
+  {
+   "preset": "karaoke",
+   "overrides": {
+    "box": {
+     "x": 0.95,
+     "y": 0.99,
+     "width": 1.0
+    }
+   },
+   "aspect": 1.7777777777777777,
+   "profile": "master",
+   "words": [
+    "pacing,",
+    "and",
+    "standalone",
+    "structure",
+    "to",
+    "propose",
+    "boundaries,",
+    "and",
+    "then",
+    "you",
+    "decide"
+   ],
+   "expected": {
+    "lines": [
+     [
+      0,
+      1
+     ],
+     [
+      2,
+      3
+     ],
+     [
+      4,
+      5,
+      6
+     ],
+     [
+      7,
+      8,
+      9,
+      10
+     ]
+    ],
+    "line_y": [
+     0.7107,
+     0.7705,
+     0.8303,
+     0.8901
+    ],
+    "box": {
+     "x": 0.5,
+     "y": 0.8004,
+     "width": 0.9
+    },
+    "texts": [
+     "pacing,",
+     "and",
+     "standalone",
+     "structure",
+     "to",
+     "propose",
+     "boundaries,",
+     "and",
+     "then",
+     "you",
+     "decide"
+    ]
+   }
+  },
+  {
+   "preset": "karaoke",
+   "overrides": {
+    "box": {
+     "x": 0.95,
+     "y": 0.99,
+     "width": 1.0
+    }
+   },
+   "aspect": 1.7777777777777777,
+   "profile": "master",
+   "words": [
+    "REAL",
+    "IQ",
+    "LOOKS",
+    "AT"
+   ],
+   "expected": {
+    "lines": [
+     [
+      0,
+      1,
+      2,
+      3
+     ]
+    ],
+    "line_y": [
+     0.8901
+    ],
+    "box": {
+     "x": 0.5,
+     "y": 0.8901,
+     "width": 0.9
+    },
+    "texts": [
+     "REAL",
+     "IQ",
+     "LOOKS",
+     "AT"
+    ]
+   }
+  },
+  {
+   "preset": "karaoke",
+   "overrides": {
+    "box": {
+     "x": 0.95,
+     "y": 0.99,
+     "width": 1.0
+    }
+   },
+   "aspect": 1.7777777777777777,
+   "profile": "master",
+   "words": [
+    "I"
+   ],
+   "expected": {
+    "lines": [
+     [
+      0
+     ]
+    ],
+    "line_y": [
+     0.8901
+    ],
+    "box": {
+     "x": 0.5,
+     "y": 0.8901,
+     "width": 0.9
+    },
+    "texts": [
+     "I"
+    ]
+   }
+  },
+  {
+   "preset": "karaoke",
+   "overrides": {
+    "box": {
+     "x": 0.95,
+     "y": 0.99,
+     "width": 1.0
+    }
+   },
+   "aspect": 1.7777777777777777,
+   "profile": "master",
+   "words": [
+    "Supercalifragilistic",
+    "words",
+    "never",
+    "fit",
+    "nicely",
+    "on",
+    "vertical",
+    "video",
+    "screens",
+    "at",
+    "all"
+   ],
+   "expected": {
+    "lines": [
+     [
+      0
+     ],
+     [
+      1,
+      2,
+      3
+     ],
+     [
+      4,
+      5,
+      6
+     ],
+     [
+      7,
+      8,
+      9,
+      10
+     ]
+    ],
+    "line_y": [
+     0.7107,
+     0.7705,
+     0.8303,
+     0.8901
+    ],
+    "box": {
+     "x": 0.5,
+     "y": 0.8004,
+     "width": 0.9
+    },
+    "texts": [
+     "Supercalifragilistic",
+     "words",
+     "never",
+     "fit",
+     "nicely",
+     "on",
+     "vertical",
+     "video",
+     "screens",
+     "at",
+     "all"
+    ]
+   }
+  },
+  {
+   "preset": "karaoke",
+   "overrides": {
+    "font": {
+     "size": 0.03
+    },
+    "align": "left"
+   },
+   "aspect": 0.5625,
+   "profile": "tiktok",
+   "words": [
+    "Discipline",
+    "is",
+    "not",
+    "a",
+    "feeling."
+   ],
+   "expected": {
+    "lines": [
+     [
+      0,
+      1
+     ],
+     [
+      2,
+      3,
+      4
+     ]
+    ],
+    "line_y": [
+     0.64275,
+     0.67725
+    ],
+    "box": {
+     "x": 0.45,
+     "y": 0.66,
+     "width": 0.78
+    },
+    "texts": [
+     "Discipline",
+     "is",
+     "not",
+     "a",
+     "feeling."
+    ]
+   }
+  },
+  {
+   "preset": "karaoke",
+   "overrides": {
+    "font": {
+     "size": 0.03
+    },
+    "align": "left"
+   },
+   "aspect": 0.5625,
+   "profile": "tiktok",
+   "words": [
+    "pacing,",
+    "and",
+    "standalone",
+    "structure",
+    "to",
+    "propose",
+    "boundaries,",
+    "and",
+    "then",
+    "you",
+    "decide"
+   ],
+   "expected": {
+    "lines": [
+     [
+      0,
+      1
+     ],
+     [
+      2,
+      3
+     ],
+     [
+      4,
+      5,
+      6
+     ],
+     [
+      7,
+      8,
+      9,
+      10
+     ]
+    ],
+    "line_y": [
+     0.60825,
+     0.64275,
+     0.67725,
+     0.71175
+    ],
+    "box": {
+     "x": 0.45,
+     "y": 0.66,
+     "width": 0.78
+    },
+    "texts": [
+     "pacing,",
+     "and",
+     "standalone",
+     "structure",
+     "to",
+     "propose",
+     "boundaries,",
+     "and",
+     "then",
+     "you",
+     "decide"
+    ]
+   }
+  },
+  {
+   "preset": "karaoke",
+   "overrides": {
+    "font": {
+     "size": 0.03
+    },
+    "align": "left"
+   },
+   "aspect": 0.5625,
+   "profile": "tiktok",
+   "words": [
+    "REAL",
+    "IQ",
+    "LOOKS",
+    "AT"
+   ],
+   "expected": {
+    "lines": [
+     [
+      0,
+      1,
+      2,
+      3
+     ]
+    ],
+    "line_y": [
+     0.66
+    ],
+    "box": {
+     "x": 0.45,
+     "y": 0.66,
+     "width": 0.78
+    },
+    "texts": [
+     "REAL",
+     "IQ",
+     "LOOKS",
+     "AT"
+    ]
+   }
+  },
+  {
+   "preset": "karaoke",
+   "overrides": {
+    "font": {
+     "size": 0.03
+    },
+    "align": "left"
+   },
+   "aspect": 0.5625,
+   "profile": "tiktok",
+   "words": [
+    "I"
+   ],
+   "expected": {
+    "lines": [
+     [
+      0
+     ]
+    ],
+    "line_y": [
+     0.66
+    ],
+    "box": {
+     "x": 0.45,
+     "y": 0.66,
+     "width": 0.78
+    },
+    "texts": [
+     "I"
+    ]
+   }
+  },
+  {
+   "preset": "karaoke",
+   "overrides": {
+    "font": {
+     "size": 0.03
+    },
+    "align": "left"
+   },
+   "aspect": 0.5625,
+   "profile": "tiktok",
+   "words": [
+    "Supercalifragilistic",
+    "words",
+    "never",
+    "fit",
+    "nicely",
+    "on",
+    "vertical",
+    "video",
+    "screens",
+    "at",
+    "all"
+   ],
+   "expected": {
+    "lines": [
+     [
+      0
+     ],
+     [
+      1,
+      2,
+      3
+     ],
+     [
+      4,
+      5,
+      6
+     ],
+     [
+      7,
+      8,
+      9,
+      10
+     ]
+    ],
+    "line_y": [
+     0.60825,
+     0.64275,
+     0.67725,
+     0.71175
+    ],
+    "box": {
+     "x": 0.45,
+     "y": 0.66,
+     "width": 0.78
+    },
+    "texts": [
+     "Supercalifragilistic",
+     "words",
+     "never",
+     "fit",
+     "nicely",
+     "on",
+     "vertical",
+     "video",
+     "screens",
+     "at",
+     "all"
+    ]
+   }
+  },
+  {
+   "preset": "karaoke",
+   "overrides": {
+    "font": {
+     "size": 0.03
+    },
+    "align": "left"
+   },
+   "aspect": 1.0,
+   "profile": "instagram_reels",
+   "words": [
+    "Discipline",
+    "is",
+    "not",
+    "a",
+    "feeling."
+   ],
+   "expected": {
+    "lines": [
+     [
+      0,
+      1
+     ],
+     [
+      2,
+      3,
+      4
+     ]
+    ],
+    "line_y": [
+     0.64275,
+     0.67725
+    ],
+    "box": {
+     "x": 0.47,
+     "y": 0.66,
+     "width": 0.82
+    },
+    "texts": [
+     "Discipline",
+     "is",
+     "not",
+     "a",
+     "feeling."
+    ]
+   }
+  },
+  {
+   "preset": "karaoke",
+   "overrides": {
+    "font": {
+     "size": 0.03
+    },
+    "align": "left"
+   },
+   "aspect": 1.0,
+   "profile": "instagram_reels",
+   "words": [
+    "pacing,",
+    "and",
+    "standalone",
+    "structure",
+    "to",
+    "propose",
+    "boundaries,",
+    "and",
+    "then",
+    "you",
+    "decide"
+   ],
+   "expected": {
+    "lines": [
+     [
+      0,
+      1
+     ],
+     [
+      2,
+      3
+     ],
+     [
+      4,
+      5,
+      6
+     ],
+     [
+      7,
+      8,
+      9,
+      10
+     ]
+    ],
+    "line_y": [
+     0.60825,
+     0.64275,
+     0.67725,
+     0.71175
+    ],
+    "box": {
+     "x": 0.47,
+     "y": 0.66,
+     "width": 0.82
+    },
+    "texts": [
+     "pacing,",
+     "and",
+     "standalone",
+     "structure",
+     "to",
+     "propose",
+     "boundaries,",
+     "and",
+     "then",
+     "you",
+     "decide"
+    ]
+   }
+  },
+  {
+   "preset": "karaoke",
+   "overrides": {
+    "font": {
+     "size": 0.03
+    },
+    "align": "left"
+   },
+   "aspect": 1.0,
+   "profile": "instagram_reels",
+   "words": [
+    "REAL",
+    "IQ",
+    "LOOKS",
+    "AT"
+   ],
+   "expected": {
+    "lines": [
+     [
+      0,
+      1,
+      2,
+      3
+     ]
+    ],
+    "line_y": [
+     0.66
+    ],
+    "box": {
+     "x": 0.47,
+     "y": 0.66,
+     "width": 0.82
+    },
+    "texts": [
+     "REAL",
+     "IQ",
+     "LOOKS",
+     "AT"
+    ]
+   }
+  },
+  {
+   "preset": "karaoke",
+   "overrides": {
+    "font": {
+     "size": 0.03
+    },
+    "align": "left"
+   },
+   "aspect": 1.0,
+   "profile": "instagram_reels",
+   "words": [
+    "I"
+   ],
+   "expected": {
+    "lines": [
+     [
+      0
+     ]
+    ],
+    "line_y": [
+     0.66
+    ],
+    "box": {
+     "x": 0.47,
+     "y": 0.66,
+     "width": 0.82
+    },
+    "texts": [
+     "I"
+    ]
+   }
+  },
+  {
+   "preset": "karaoke",
+   "overrides": {
+    "font": {
+     "size": 0.03
+    },
+    "align": "left"
+   },
+   "aspect": 1.0,
+   "profile": "instagram_reels",
+   "words": [
+    "Supercalifragilistic",
+    "words",
+    "never",
+    "fit",
+    "nicely",
+    "on",
+    "vertical",
+    "video",
+    "screens",
+    "at",
+    "all"
+   ],
+   "expected": {
+    "lines": [
+     [
+      0
+     ],
+     [
+      1,
+      2,
+      3
+     ],
+     [
+      4,
+      5,
+      6
+     ],
+     [
+      7,
+      8,
+      9,
+      10
+     ]
+    ],
+    "line_y": [
+     0.60825,
+     0.64275,
+     0.67725,
+     0.71175
+    ],
+    "box": {
+     "x": 0.47,
+     "y": 0.66,
+     "width": 0.82
+    },
+    "texts": [
+     "Supercalifragilistic",
+     "words",
+     "never",
+     "fit",
+     "nicely",
+     "on",
+     "vertical",
+     "video",
+     "screens",
+     "at",
+     "all"
+    ]
+   }
+  },
+  {
+   "preset": "karaoke",
+   "overrides": {
+    "font": {
+     "size": 0.03
+    },
+    "align": "left"
+   },
+   "aspect": 1.7777777777777777,
+   "profile": "master",
+   "words": [
+    "Discipline",
+    "is",
+    "not",
+    "a",
+    "feeling."
+   ],
+   "expected": {
+    "lines": [
+     [
+      0,
+      1
+     ],
+     [
+      2,
+      3,
+      4
+     ]
+    ],
+    "line_y": [
+     0.64275,
+     0.67725
+    ],
+    "box": {
+     "x": 0.5,
+     "y": 0.66,
+     "width": 0.86
+    },
+    "texts": [
+     "Discipline",
+     "is",
+     "not",
+     "a",
+     "feeling."
+    ]
+   }
+  },
+  {
+   "preset": "karaoke",
+   "overrides": {
+    "font": {
+     "size": 0.03
+    },
+    "align": "left"
+   },
+   "aspect": 1.7777777777777777,
+   "profile": "master",
+   "words": [
+    "pacing,",
+    "and",
+    "standalone",
+    "structure",
+    "to",
+    "propose",
+    "boundaries,",
+    "and",
+    "then",
+    "you",
+    "decide"
+   ],
+   "expected": {
+    "lines": [
+     [
+      0,
+      1
+     ],
+     [
+      2,
+      3
+     ],
+     [
+      4,
+      5,
+      6
+     ],
+     [
+      7,
+      8,
+      9,
+      10
+     ]
+    ],
+    "line_y": [
+     0.60825,
+     0.64275,
+     0.67725,
+     0.71175
+    ],
+    "box": {
+     "x": 0.5,
+     "y": 0.66,
+     "width": 0.86
+    },
+    "texts": [
+     "pacing,",
+     "and",
+     "standalone",
+     "structure",
+     "to",
+     "propose",
+     "boundaries,",
+     "and",
+     "then",
+     "you",
+     "decide"
+    ]
+   }
+  },
+  {
+   "preset": "karaoke",
+   "overrides": {
+    "font": {
+     "size": 0.03
+    },
+    "align": "left"
+   },
+   "aspect": 1.7777777777777777,
+   "profile": "master",
+   "words": [
+    "REAL",
+    "IQ",
+    "LOOKS",
+    "AT"
+   ],
+   "expected": {
+    "lines": [
+     [
+      0,
+      1,
+      2,
+      3
+     ]
+    ],
+    "line_y": [
+     0.66
+    ],
+    "box": {
+     "x": 0.5,
+     "y": 0.66,
+     "width": 0.86
+    },
+    "texts": [
+     "REAL",
+     "IQ",
+     "LOOKS",
+     "AT"
+    ]
+   }
+  },
+  {
+   "preset": "karaoke",
+   "overrides": {
+    "font": {
+     "size": 0.03
+    },
+    "align": "left"
+   },
+   "aspect": 1.7777777777777777,
+   "profile": "master",
+   "words": [
+    "I"
+   ],
+   "expected": {
+    "lines": [
+     [
+      0
+     ]
+    ],
+    "line_y": [
+     0.66
+    ],
+    "box": {
+     "x": 0.5,
+     "y": 0.66,
+     "width": 0.86
+    },
+    "texts": [
+     "I"
+    ]
+   }
+  },
+  {
+   "preset": "karaoke",
+   "overrides": {
+    "font": {
+     "size": 0.03
+    },
+    "align": "left"
+   },
+   "aspect": 1.7777777777777777,
+   "profile": "master",
+   "words": [
+    "Supercalifragilistic",
+    "words",
+    "never",
+    "fit",
+    "nicely",
+    "on",
+    "vertical",
+    "video",
+    "screens",
+    "at",
+    "all"
+   ],
+   "expected": {
+    "lines": [
+     [
+      0
+     ],
+     [
+      1,
+      2,
+      3
+     ],
+     [
+      4,
+      5,
+      6
+     ],
+     [
+      7,
+      8,
+      9,
+      10
+     ]
+    ],
+    "line_y": [
+     0.60825,
+     0.64275,
+     0.67725,
+     0.71175
+    ],
+    "box": {
+     "x": 0.5,
+     "y": 0.66,
+     "width": 0.86
+    },
+    "texts": [
+     "Supercalifragilistic",
+     "words",
+     "never",
+     "fit",
+     "nicely",
+     "on",
+     "vertical",
+     "video",
+     "screens",
+     "at",
+     "all"
+    ]
+   }
+  },
+  {
+   "preset": "creator_bold",
+   "overrides": {},
+   "aspect": 0.5625,
+   "profile": "tiktok",
+   "words": [
+    "Discipline",
+    "is",
+    "not",
+    "a",
+    "feeling."
+   ],
+   "expected": {
+    "lines": [
+     [
+      0
+     ],
+     [
+      1,
+      2
+     ],
+     [
+      3,
+      4
+     ]
+    ],
+    "line_y": [
+     0.52125,
+     0.6,
+     0.67875
+    ],
+    "box": {
+     "x": 0.45,
+     "y": 0.6,
+     "width": 0.78
+    },
+    "texts": [
+     "DISCIPLINE",
+     "IS",
+     "NOT",
+     "A",
+     "FEELING."
+    ]
+   }
+  },
+  {
+   "preset": "creator_bold",
+   "overrides": {},
+   "aspect": 0.5625,
+   "profile": "tiktok",
+   "words": [
+    "pacing,",
+    "and",
+    "standalone",
+    "structure",
+    "to",
+    "propose",
+    "boundaries,",
+    "and",
+    "then",
+    "you",
+    "decide"
+   ],
+   "expected": {
+    "lines": [
+     [
+      0,
+      1
+     ],
+     [
+      2
+     ],
+     [
+      3
+     ],
+     [
+      4,
+      5
+     ],
+     [
+      6
+     ],
+     [
+      7,
+      8
+     ],
+     [
+      9,
+      10
+     ]
+    ],
+    "line_y": [
+     0.26813,
+     0.34688,
+     0.42563,
+     0.50438,
+     0.58313,
+     0.66187,
+     0.74063
+    ],
+    "box": {
+     "x": 0.45,
+     "y": 0.50438,
+     "width": 0.78
+    },
+    "texts": [
+     "PACING,",
+     "AND",
+     "STANDALONE",
+     "STRUCTURE",
+     "TO",
+     "PROPOSE",
+     "BOUNDARIES,",
+     "AND",
+     "THEN",
+     "YOU",
+     "DECIDE"
+    ]
+   }
+  },
+  {
+   "preset": "creator_bold",
+   "overrides": {},
+   "aspect": 0.5625,
+   "profile": "tiktok",
+   "words": [
+    "REAL",
+    "IQ",
+    "LOOKS",
+    "AT"
+   ],
+   "expected": {
+    "lines": [
+     [
+      0,
+      1
+     ],
+     [
+      2,
+      3
+     ]
+    ],
+    "line_y": [
+     0.56062,
+     0.63938
+    ],
+    "box": {
+     "x": 0.45,
+     "y": 0.6,
+     "width": 0.78
+    },
+    "texts": [
+     "REAL",
+     "IQ",
+     "LOOKS",
+     "AT"
+    ]
+   }
+  },
+  {
+   "preset": "creator_bold",
+   "overrides": {},
+   "aspect": 0.5625,
+   "profile": "tiktok",
+   "words": [
+    "I"
+   ],
+   "expected": {
+    "lines": [
+     [
+      0
+     ]
+    ],
+    "line_y": [
+     0.6
+    ],
+    "box": {
+     "x": 0.45,
+     "y": 0.6,
+     "width": 0.78
+    },
+    "texts": [
+     "I"
+    ]
+   }
+  },
+  {
+   "preset": "creator_bold",
+   "overrides": {},
+   "aspect": 0.5625,
+   "profile": "tiktok",
+   "words": [
+    "Supercalifragilistic",
+    "words",
+    "never",
+    "fit",
+    "nicely",
+    "on",
+    "vertical",
+    "video",
+    "screens",
+    "at",
+    "all"
+   ],
+   "expected": {
+    "lines": [
+     [
+      0
+     ],
+     [
+      1
+     ],
+     [
+      2
+     ],
+     [
+      3
+     ],
+     [
+      4
+     ],
+     [
+      5,
+      6
+     ],
+     [
+      7,
+      8,
+      9,
+      10
+     ]
+    ],
+    "line_y": [
+     0.26813,
+     0.34688,
+     0.42563,
+     0.50438,
+     0.58313,
+     0.66187,
+     0.74063
+    ],
+    "box": {
+     "x": 0.45,
+     "y": 0.50438,
+     "width": 0.78
+    },
+    "texts": [
+     "SUPERCALIFRAGILISTIC",
+     "WORDS",
+     "NEVER",
+     "FIT",
+     "NICELY",
+     "ON",
+     "VERTICAL",
+     "VIDEO",
+     "SCREENS",
+     "AT",
+     "ALL"
+    ]
+   }
+  },
+  {
+   "preset": "creator_bold",
+   "overrides": {},
+   "aspect": 1.0,
+   "profile": "instagram_reels",
+   "words": [
+    "Discipline",
+    "is",
+    "not",
+    "a",
+    "feeling."
+   ],
+   "expected": {
+    "lines": [
+     [
+      0,
+      1
+     ],
+     [
+      2,
+      3,
+      4
+     ]
+    ],
+    "line_y": [
+     0.56062,
+     0.63938
+    ],
+    "box": {
+     "x": 0.47,
+     "y": 0.6,
+     "width": 0.82
+    },
+    "texts": [
+     "DISCIPLINE",
+     "IS",
+     "NOT",
+     "A",
+     "FEELING."
+    ]
+   }
+  },
+  {
+   "preset": "creator_bold",
+   "overrides": {},
+   "aspect": 1.0,
+   "profile": "instagram_reels",
+   "words": [
+    "pacing,",
+    "and",
+    "standalone",
+    "structure",
+    "to",
+    "propose",
+    "boundaries,",
+    "and",
+    "then",
+    "you",
+    "decide"
+   ],
+   "expected": {
+    "lines": [
+     [
+      0,
+      1
+     ],
+     [
+      2
+     ],
+     [
+      3
+     ],
+     [
+      4,
+      5
+     ],
+     [
+      6,
+      7
+     ],
+     [
+      8,
+      9,
+      10
+     ]
+    ],
+    "line_y": [
+     0.36688,
+     0.44563,
+     0.52438,
+     0.60313,
+     0.68188,
+     0.76063
+    ],
+    "box": {
+     "x": 0.47,
+     "y": 0.56375,
+     "width": 0.82
+    },
+    "texts": [
+     "PACING,",
+     "AND",
+     "STANDALONE",
+     "STRUCTURE",
+     "TO",
+     "PROPOSE",
+     "BOUNDARIES,",
+     "AND",
+     "THEN",
+     "YOU",
+     "DECIDE"
+    ]
+   }
+  },
+  {
+   "preset": "creator_bold",
+   "overrides": {},
+   "aspect": 1.0,
+   "profile": "instagram_reels",
+   "words": [
+    "REAL",
+    "IQ",
+    "LOOKS",
+    "AT"
+   ],
+   "expected": {
+    "lines": [
+     [
+      0,
+      1,
+      2,
+      3
+     ]
+    ],
+    "line_y": [
+     0.6
+    ],
+    "box": {
+     "x": 0.47,
+     "y": 0.6,
+     "width": 0.82
+    },
+    "texts": [
+     "REAL",
+     "IQ",
+     "LOOKS",
+     "AT"
+    ]
+   }
+  },
+  {
+   "preset": "creator_bold",
+   "overrides": {},
+   "aspect": 1.0,
+   "profile": "instagram_reels",
+   "words": [
+    "I"
+   ],
+   "expected": {
+    "lines": [
+     [
+      0
+     ]
+    ],
+    "line_y": [
+     0.6
+    ],
+    "box": {
+     "x": 0.47,
+     "y": 0.6,
+     "width": 0.82
+    },
+    "texts": [
+     "I"
+    ]
+   }
+  },
+  {
+   "preset": "creator_bold",
+   "overrides": {},
+   "aspect": 1.0,
+   "profile": "instagram_reels",
+   "words": [
+    "Supercalifragilistic",
+    "words",
+    "never",
+    "fit",
+    "nicely",
+    "on",
+    "vertical",
+    "video",
+    "screens",
+    "at",
+    "all"
+   ],
+   "expected": {
+    "lines": [
+     [
+      0
+     ],
+     [
+      1
+     ],
+     [
+      2,
+      3
+     ],
+     [
+      4,
+      5,
+      6
+     ],
+     [
+      7,
+      8,
+      9,
+      10
+     ]
+    ],
+    "line_y": [
+     0.4425,
+     0.52125,
+     0.6,
+     0.67875,
+     0.7575
+    ],
+    "box": {
+     "x": 0.47,
+     "y": 0.6,
+     "width": 0.82
+    },
+    "texts": [
+     "SUPERCALIFRAGILISTIC",
+     "WORDS",
+     "NEVER",
+     "FIT",
+     "NICELY",
+     "ON",
+     "VERTICAL",
+     "VIDEO",
+     "SCREENS",
+     "AT",
+     "ALL"
+    ]
+   }
+  },
+  {
+   "preset": "creator_bold",
+   "overrides": {},
+   "aspect": 1.7777777777777777,
+   "profile": "master",
+   "words": [
+    "Discipline",
+    "is",
+    "not",
+    "a",
+    "feeling."
+   ],
+   "expected": {
+    "lines": [
+     [
+      0,
+      1
+     ],
+     [
+      2,
+      3,
+      4
+     ]
+    ],
+    "line_y": [
+     0.56062,
+     0.63938
+    ],
+    "box": {
+     "x": 0.5,
+     "y": 0.6,
+     "width": 0.88
+    },
+    "texts": [
+     "DISCIPLINE",
+     "IS",
+     "NOT",
+     "A",
+     "FEELING."
+    ]
+   }
+  },
+  {
+   "preset": "creator_bold",
+   "overrides": {},
+   "aspect": 1.7777777777777777,
+   "profile": "master",
+   "words": [
+    "pacing,",
+    "and",
+    "standalone",
+    "structure",
+    "to",
+    "propose",
+    "boundaries,",
+    "and",
+    "then",
+    "you",
+    "decide"
+   ],
+   "expected": {
+    "lines": [
+     [
+      0,
+      1
+     ],
+     [
+      2
+     ],
+     [
+      3
+     ],
+     [
+      4,
+      5
+     ],
+     [
+      6,
+      7
+     ],
+     [
+      8,
+      9,
+      10
+     ]
+    ],
+    "line_y": [
+     0.40312,
+     0.48187,
+     0.56062,
+     0.63938,
+     0.71813,
+     0.79688
+    ],
+    "box": {
+     "x": 0.5,
+     "y": 0.6,
+     "width": 0.88
+    },
+    "texts": [
+     "PACING,",
+     "AND",
+     "STANDALONE",
+     "STRUCTURE",
+     "TO",
+     "PROPOSE",
+     "BOUNDARIES,",
+     "AND",
+     "THEN",
+     "YOU",
+     "DECIDE"
+    ]
+   }
+  },
+  {
+   "preset": "creator_bold",
+   "overrides": {},
+   "aspect": 1.7777777777777777,
+   "profile": "master",
+   "words": [
+    "REAL",
+    "IQ",
+    "LOOKS",
+    "AT"
+   ],
+   "expected": {
+    "lines": [
+     [
+      0,
+      1,
+      2,
+      3
+     ]
+    ],
+    "line_y": [
+     0.6
+    ],
+    "box": {
+     "x": 0.5,
+     "y": 0.6,
+     "width": 0.88
+    },
+    "texts": [
+     "REAL",
+     "IQ",
+     "LOOKS",
+     "AT"
+    ]
+   }
+  },
+  {
+   "preset": "creator_bold",
+   "overrides": {},
+   "aspect": 1.7777777777777777,
+   "profile": "master",
+   "words": [
+    "I"
+   ],
+   "expected": {
+    "lines": [
+     [
+      0
+     ]
+    ],
+    "line_y": [
+     0.6
+    ],
+    "box": {
+     "x": 0.5,
+     "y": 0.6,
+     "width": 0.88
+    },
+    "texts": [
+     "I"
+    ]
+   }
+  },
+  {
+   "preset": "creator_bold",
+   "overrides": {},
+   "aspect": 1.7777777777777777,
+   "profile": "master",
+   "words": [
+    "Supercalifragilistic",
+    "words",
+    "never",
+    "fit",
+    "nicely",
+    "on",
+    "vertical",
+    "video",
+    "screens",
+    "at",
+    "all"
+   ],
+   "expected": {
+    "lines": [
+     [
+      0
+     ],
+     [
+      1
+     ],
+     [
+      2,
+      3
+     ],
+     [
+      4,
+      5,
+      6
+     ],
+     [
+      7,
+      8,
+      9,
+      10
+     ]
+    ],
+    "line_y": [
+     0.4425,
+     0.52125,
+     0.6,
+     0.67875,
+     0.7575
+    ],
+    "box": {
+     "x": 0.5,
+     "y": 0.6,
+     "width": 0.88
+    },
+    "texts": [
+     "SUPERCALIFRAGILISTIC",
+     "WORDS",
+     "NEVER",
+     "FIT",
+     "NICELY",
+     "ON",
+     "VERTICAL",
+     "VIDEO",
+     "SCREENS",
+     "AT",
+     "ALL"
+    ]
+   }
+  },
+  {
+   "preset": "creator_bold",
+   "overrides": {
+    "box": {
+     "x": 0.95,
+     "y": 0.99,
+     "width": 1.0
+    }
+   },
+   "aspect": 0.5625,
+   "profile": "tiktok",
+   "words": [
+    "Discipline",
+    "is",
+    "not",
+    "a",
+    "feeling."
+   ],
+   "expected": {
+    "lines": [
+     [
+      0
+     ],
+     [
+      1,
+      2
+     ],
+     [
+      3,
+      4
+     ]
+    ],
+    "line_y": [
+     0.58313,
+     0.66187,
+     0.74062
+    ],
+    "box": {
+     "x": 0.45,
+     "y": 0.66187,
+     "width": 0.78
+    },
+    "texts": [
+     "DISCIPLINE",
+     "IS",
+     "NOT",
+     "A",
+     "FEELING."
+    ]
+   }
+  },
+  {
+   "preset": "creator_bold",
+   "overrides": {
+    "box": {
+     "x": 0.95,
+     "y": 0.99,
+     "width": 1.0
+    }
+   },
+   "aspect": 0.5625,
+   "profile": "tiktok",
+   "words": [
+    "pacing,",
+    "and",
+    "standalone",
+    "structure",
+    "to",
+    "propose",
+    "boundaries,",
+    "and",
+    "then",
+    "you",
+    "decide"
+   ],
+   "expected": {
+    "lines": [
+     [
+      0,
+      1
+     ],
+     [
+      2
+     ],
+     [
+      3
+     ],
+     [
+      4,
+      5
+     ],
+     [
+      6
+     ],
+     [
+      7,
+      8
+     ],
+     [
+      9,
+      10
+     ]
+    ],
+    "line_y": [
+     0.26813,
+     0.34688,
+     0.42563,
+     0.50438,
+     0.58313,
+     0.66187,
+     0.74063
+    ],
+    "box": {
+     "x": 0.45,
+     "y": 0.50438,
+     "width": 0.78
+    },
+    "texts": [
+     "PACING,",
+     "AND",
+     "STANDALONE",
+     "STRUCTURE",
+     "TO",
+     "PROPOSE",
+     "BOUNDARIES,",
+     "AND",
+     "THEN",
+     "YOU",
+     "DECIDE"
+    ]
+   }
+  },
+  {
+   "preset": "creator_bold",
+   "overrides": {
+    "box": {
+     "x": 0.95,
+     "y": 0.99,
+     "width": 1.0
+    }
+   },
+   "aspect": 0.5625,
+   "profile": "tiktok",
+   "words": [
+    "REAL",
+    "IQ",
+    "LOOKS",
+    "AT"
+   ],
+   "expected": {
+    "lines": [
+     [
+      0,
+      1
+     ],
+     [
+      2,
+      3
+     ]
+    ],
+    "line_y": [
+     0.66187,
+     0.74063
+    ],
+    "box": {
+     "x": 0.45,
+     "y": 0.70125,
+     "width": 0.78
+    },
+    "texts": [
+     "REAL",
+     "IQ",
+     "LOOKS",
+     "AT"
+    ]
+   }
+  },
+  {
+   "preset": "creator_bold",
+   "overrides": {
+    "box": {
+     "x": 0.95,
+     "y": 0.99,
+     "width": 1.0
+    }
+   },
+   "aspect": 0.5625,
+   "profile": "tiktok",
+   "words": [
+    "I"
+   ],
+   "expected": {
+    "lines": [
+     [
+      0
+     ]
+    ],
+    "line_y": [
+     0.74062
+    ],
+    "box": {
+     "x": 0.45,
+     "y": 0.74062,
+     "width": 0.78
+    },
+    "texts": [
+     "I"
+    ]
+   }
+  },
+  {
+   "preset": "creator_bold",
+   "overrides": {
+    "box": {
+     "x": 0.95,
+     "y": 0.99,
+     "width": 1.0
+    }
+   },
+   "aspect": 0.5625,
+   "profile": "tiktok",
+   "words": [
+    "Supercalifragilistic",
+    "words",
+    "never",
+    "fit",
+    "nicely",
+    "on",
+    "vertical",
+    "video",
+    "screens",
+    "at",
+    "all"
+   ],
+   "expected": {
+    "lines": [
+     [
+      0
+     ],
+     [
+      1
+     ],
+     [
+      2
+     ],
+     [
+      3
+     ],
+     [
+      4
+     ],
+     [
+      5,
+      6
+     ],
+     [
+      7,
+      8,
+      9,
+      10
+     ]
+    ],
+    "line_y": [
+     0.26813,
+     0.34688,
+     0.42563,
+     0.50438,
+     0.58313,
+     0.66187,
+     0.74063
+    ],
+    "box": {
+     "x": 0.45,
+     "y": 0.50438,
+     "width": 0.78
+    },
+    "texts": [
+     "SUPERCALIFRAGILISTIC",
+     "WORDS",
+     "NEVER",
+     "FIT",
+     "NICELY",
+     "ON",
+     "VERTICAL",
+     "VIDEO",
+     "SCREENS",
+     "AT",
+     "ALL"
+    ]
+   }
+  },
+  {
+   "preset": "creator_bold",
+   "overrides": {
+    "box": {
+     "x": 0.95,
+     "y": 0.99,
+     "width": 1.0
+    }
+   },
+   "aspect": 1.0,
+   "profile": "instagram_reels",
+   "words": [
+    "Discipline",
+    "is",
+    "not",
+    "a",
+    "feeling."
+   ],
+   "expected": {
+    "lines": [
+     [
+      0,
+      1
+     ],
+     [
+      2,
+      3,
+      4
+     ]
+    ],
+    "line_y": [
+     0.68188,
+     0.76063
+    ],
+    "box": {
+     "x": 0.47,
+     "y": 0.72125,
+     "width": 0.82
+    },
+    "texts": [
+     "DISCIPLINE",
+     "IS",
+     "NOT",
+     "A",
+     "FEELING."
+    ]
+   }
+  },
+  {
+   "preset": "creator_bold",
+   "overrides": {
+    "box": {
+     "x": 0.95,
+     "y": 0.99,
+     "width": 1.0
+    }
+   },
+   "aspect": 1.0,
+   "profile": "instagram_reels",
+   "words": [
+    "pacing,",
+    "and",
+    "standalone",
+    "structure",
+    "to",
+    "propose",
+    "boundaries,",
+    "and",
+    "then",
+    "you",
+    "decide"
+   ],
+   "expected": {
+    "lines": [
+     [
+      0,
+      1
+     ],
+     [
+      2
+     ],
+     [
+      3
+     ],
+     [
+      4,
+      5
+     ],
+     [
+      6,
+      7
+     ],
+     [
+      8,
+      9,
+      10
+     ]
+    ],
+    "line_y": [
+     0.36688,
+     0.44563,
+     0.52438,
+     0.60313,
+     0.68188,
+     0.76063
+    ],
+    "box": {
+     "x": 0.47,
+     "y": 0.56375,
+     "width": 0.82
+    },
+    "texts": [
+     "PACING,",
+     "AND",
+     "STANDALONE",
+     "STRUCTURE",
+     "TO",
+     "PROPOSE",
+     "BOUNDARIES,",
+     "AND",
+     "THEN",
+     "YOU",
+     "DECIDE"
+    ]
+   }
+  },
+  {
+   "preset": "creator_bold",
+   "overrides": {
+    "box": {
+     "x": 0.95,
+     "y": 0.99,
+     "width": 1.0
+    }
+   },
+   "aspect": 1.0,
+   "profile": "instagram_reels",
+   "words": [
+    "REAL",
+    "IQ",
+    "LOOKS",
+    "AT"
+   ],
+   "expected": {
+    "lines": [
+     [
+      0,
+      1,
+      2,
+      3
+     ]
+    ],
+    "line_y": [
+     0.76062
+    ],
+    "box": {
+     "x": 0.47,
+     "y": 0.76062,
+     "width": 0.82
+    },
+    "texts": [
+     "REAL",
+     "IQ",
+     "LOOKS",
+     "AT"
+    ]
+   }
+  },
+  {
+   "preset": "creator_bold",
+   "overrides": {
+    "box": {
+     "x": 0.95,
+     "y": 0.99,
+     "width": 1.0
+    }
+   },
+   "aspect": 1.0,
+   "profile": "instagram_reels",
+   "words": [
+    "I"
+   ],
+   "expected": {
+    "lines": [
+     [
+      0
+     ]
+    ],
+    "line_y": [
+     0.76062
+    ],
+    "box": {
+     "x": 0.47,
+     "y": 0.76062,
+     "width": 0.82
+    },
+    "texts": [
+     "I"
+    ]
+   }
+  },
+  {
+   "preset": "creator_bold",
+   "overrides": {
+    "box": {
+     "x": 0.95,
+     "y": 0.99,
+     "width": 1.0
+    }
+   },
+   "aspect": 1.0,
+   "profile": "instagram_reels",
+   "words": [
+    "Supercalifragilistic",
+    "words",
+    "never",
+    "fit",
+    "nicely",
+    "on",
+    "vertical",
+    "video",
+    "screens",
+    "at",
+    "all"
+   ],
+   "expected": {
+    "lines": [
+     [
+      0
+     ],
+     [
+      1
+     ],
+     [
+      2,
+      3
+     ],
+     [
+      4,
+      5,
+      6
+     ],
+     [
+      7,
+      8,
+      9,
+      10
+     ]
+    ],
+    "line_y": [
+     0.44563,
+     0.52438,
+     0.60313,
+     0.68188,
+     0.76062
+    ],
+    "box": {
+     "x": 0.47,
+     "y": 0.60313,
+     "width": 0.82
+    },
+    "texts": [
+     "SUPERCALIFRAGILISTIC",
+     "WORDS",
+     "NEVER",
+     "FIT",
+     "NICELY",
+     "ON",
+     "VERTICAL",
+     "VIDEO",
+     "SCREENS",
+     "AT",
+     "ALL"
+    ]
+   }
+  },
+  {
+   "preset": "creator_bold",
+   "overrides": {
+    "box": {
+     "x": 0.95,
+     "y": 0.99,
+     "width": 1.0
+    }
+   },
+   "aspect": 1.7777777777777777,
+   "profile": "master",
+   "words": [
+    "Discipline",
+    "is",
+    "not",
+    "a",
+    "feeling."
+   ],
+   "expected": {
+    "lines": [
+     [
+      0,
+      1
+     ],
+     [
+      2,
+      3,
+      4
+     ]
+    ],
+    "line_y": [
+     0.80188,
+     0.88063
+    ],
+    "box": {
+     "x": 0.5,
+     "y": 0.84125,
+     "width": 0.9
+    },
+    "texts": [
+     "DISCIPLINE",
+     "IS",
+     "NOT",
+     "A",
+     "FEELING."
+    ]
+   }
+  },
+  {
+   "preset": "creator_bold",
+   "overrides": {
+    "box": {
+     "x": 0.95,
+     "y": 0.99,
+     "width": 1.0
+    }
+   },
+   "aspect": 1.7777777777777777,
+   "profile": "master",
+   "words": [
+    "pacing,",
+    "and",
+    "standalone",
+    "structure",
+    "to",
+    "propose",
+    "boundaries,",
+    "and",
+    "then",
+    "you",
+    "decide"
+   ],
+   "expected": {
+    "lines": [
+     [
+      0,
+      1
+     ],
+     [
+      2
+     ],
+     [
+      3
+     ],
+     [
+      4,
+      5
+     ],
+     [
+      6,
+      7
+     ],
+     [
+      8,
+      9,
+      10
+     ]
+    ],
+    "line_y": [
+     0.48688,
+     0.56563,
+     0.64438,
+     0.72313,
+     0.80188,
+     0.88063
+    ],
+    "box": {
+     "x": 0.5,
+     "y": 0.68375,
+     "width": 0.9
+    },
+    "texts": [
+     "PACING,",
+     "AND",
+     "STANDALONE",
+     "STRUCTURE",
+     "TO",
+     "PROPOSE",
+     "BOUNDARIES,",
+     "AND",
+     "THEN",
+     "YOU",
+     "DECIDE"
+    ]
+   }
+  },
+  {
+   "preset": "creator_bold",
+   "overrides": {
+    "box": {
+     "x": 0.95,
+     "y": 0.99,
+     "width": 1.0
+    }
+   },
+   "aspect": 1.7777777777777777,
+   "profile": "master",
+   "words": [
+    "REAL",
+    "IQ",
+    "LOOKS",
+    "AT"
+   ],
+   "expected": {
+    "lines": [
+     [
+      0,
+      1,
+      2,
+      3
+     ]
+    ],
+    "line_y": [
+     0.88062
+    ],
+    "box": {
+     "x": 0.5,
+     "y": 0.88062,
+     "width": 0.9
+    },
+    "texts": [
+     "REAL",
+     "IQ",
+     "LOOKS",
+     "AT"
+    ]
+   }
+  },
+  {
+   "preset": "creator_bold",
+   "overrides": {
+    "box": {
+     "x": 0.95,
+     "y": 0.99,
+     "width": 1.0
+    }
+   },
+   "aspect": 1.7777777777777777,
+   "profile": "master",
+   "words": [
+    "I"
+   ],
+   "expected": {
+    "lines": [
+     [
+      0
+     ]
+    ],
+    "line_y": [
+     0.88062
+    ],
+    "box": {
+     "x": 0.5,
+     "y": 0.88062,
+     "width": 0.9
+    },
+    "texts": [
+     "I"
+    ]
+   }
+  },
+  {
+   "preset": "creator_bold",
+   "overrides": {
+    "box": {
+     "x": 0.95,
+     "y": 0.99,
+     "width": 1.0
+    }
+   },
+   "aspect": 1.7777777777777777,
+   "profile": "master",
+   "words": [
+    "Supercalifragilistic",
+    "words",
+    "never",
+    "fit",
+    "nicely",
+    "on",
+    "vertical",
+    "video",
+    "screens",
+    "at",
+    "all"
+   ],
+   "expected": {
+    "lines": [
+     [
+      0
+     ],
+     [
+      1
+     ],
+     [
+      2,
+      3
+     ],
+     [
+      4,
+      5,
+      6
+     ],
+     [
+      7,
+      8,
+      9,
+      10
+     ]
+    ],
+    "line_y": [
+     0.56563,
+     0.64438,
+     0.72313,
+     0.80188,
+     0.88062
+    ],
+    "box": {
+     "x": 0.5,
+     "y": 0.72313,
+     "width": 0.9
+    },
+    "texts": [
+     "SUPERCALIFRAGILISTIC",
+     "WORDS",
+     "NEVER",
+     "FIT",
+     "NICELY",
+     "ON",
+     "VERTICAL",
+     "VIDEO",
+     "SCREENS",
+     "AT",
+     "ALL"
+    ]
+   }
+  },
+  {
+   "preset": "creator_bold",
+   "overrides": {
+    "font": {
+     "size": 0.03
+    },
+    "align": "left"
+   },
+   "aspect": 0.5625,
+   "profile": "tiktok",
+   "words": [
+    "Discipline",
+    "is",
+    "not",
+    "a",
+    "feeling."
+   ],
+   "expected": {
+    "lines": [
+     [
+      0,
+      1
+     ],
+     [
+      2,
+      3,
+      4
+     ]
+    ],
+    "line_y": [
+     0.58425,
+     0.61575
+    ],
+    "box": {
+     "x": 0.45,
+     "y": 0.6,
+     "width": 0.78
+    },
+    "texts": [
+     "DISCIPLINE",
+     "IS",
+     "NOT",
+     "A",
+     "FEELING."
+    ]
+   }
+  },
+  {
+   "preset": "creator_bold",
+   "overrides": {
+    "font": {
+     "size": 0.03
+    },
+    "align": "left"
+   },
+   "aspect": 0.5625,
+   "profile": "tiktok",
+   "words": [
+    "pacing,",
+    "and",
+    "standalone",
+    "structure",
+    "to",
+    "propose",
+    "boundaries,",
+    "and",
+    "then",
+    "you",
+    "decide"
+   ],
+   "expected": {
+    "lines": [
+     [
+      0,
+      1
+     ],
+     [
+      2
+     ],
+     [
+      3
+     ],
+     [
+      4,
+      5
+     ],
+     [
+      6,
+      7
+     ],
+     [
+      8,
+      9,
+      10
+     ]
+    ],
+    "line_y": [
+     0.52125,
+     0.55275,
+     0.58425,
+     0.61575,
+     0.64725,
+     0.67875
+    ],
+    "box": {
+     "x": 0.45,
+     "y": 0.6,
+     "width": 0.78
+    },
+    "texts": [
+     "PACING,",
+     "AND",
+     "STANDALONE",
+     "STRUCTURE",
+     "TO",
+     "PROPOSE",
+     "BOUNDARIES,",
+     "AND",
+     "THEN",
+     "YOU",
+     "DECIDE"
+    ]
+   }
+  },
+  {
+   "preset": "creator_bold",
+   "overrides": {
+    "font": {
+     "size": 0.03
+    },
+    "align": "left"
+   },
+   "aspect": 0.5625,
+   "profile": "tiktok",
+   "words": [
+    "REAL",
+    "IQ",
+    "LOOKS",
+    "AT"
+   ],
+   "expected": {
+    "lines": [
+     [
+      0,
+      1,
+      2,
+      3
+     ]
+    ],
+    "line_y": [
+     0.6
+    ],
+    "box": {
+     "x": 0.45,
+     "y": 0.6,
+     "width": 0.78
+    },
+    "texts": [
+     "REAL",
+     "IQ",
+     "LOOKS",
+     "AT"
+    ]
+   }
+  },
+  {
+   "preset": "creator_bold",
+   "overrides": {
+    "font": {
+     "size": 0.03
+    },
+    "align": "left"
+   },
+   "aspect": 0.5625,
+   "profile": "tiktok",
+   "words": [
+    "I"
+   ],
+   "expected": {
+    "lines": [
+     [
+      0
+     ]
+    ],
+    "line_y": [
+     0.6
+    ],
+    "box": {
+     "x": 0.45,
+     "y": 0.6,
+     "width": 0.78
+    },
+    "texts": [
+     "I"
+    ]
+   }
+  },
+  {
+   "preset": "creator_bold",
+   "overrides": {
+    "font": {
+     "size": 0.03
+    },
+    "align": "left"
+   },
+   "aspect": 0.5625,
+   "profile": "tiktok",
+   "words": [
+    "Supercalifragilistic",
+    "words",
+    "never",
+    "fit",
+    "nicely",
+    "on",
+    "vertical",
+    "video",
+    "screens",
+    "at",
+    "all"
+   ],
+   "expected": {
+    "lines": [
+     [
+      0
+     ],
+     [
+      1
+     ],
+     [
+      2,
+      3
+     ],
+     [
+      4,
+      5,
+      6
+     ],
+     [
+      7,
+      8,
+      9,
+      10
+     ]
+    ],
+    "line_y": [
+     0.537,
+     0.5685,
+     0.6,
+     0.6315,
+     0.663
+    ],
+    "box": {
+     "x": 0.45,
+     "y": 0.6,
+     "width": 0.78
+    },
+    "texts": [
+     "SUPERCALIFRAGILISTIC",
+     "WORDS",
+     "NEVER",
+     "FIT",
+     "NICELY",
+     "ON",
+     "VERTICAL",
+     "VIDEO",
+     "SCREENS",
+     "AT",
+     "ALL"
+    ]
+   }
+  },
+  {
+   "preset": "creator_bold",
+   "overrides": {
+    "font": {
+     "size": 0.03
+    },
+    "align": "left"
+   },
+   "aspect": 1.0,
+   "profile": "instagram_reels",
+   "words": [
+    "Discipline",
+    "is",
+    "not",
+    "a",
+    "feeling."
+   ],
+   "expected": {
+    "lines": [
+     [
+      0,
+      1
+     ],
+     [
+      2,
+      3,
+      4
+     ]
+    ],
+    "line_y": [
+     0.58425,
+     0.61575
+    ],
+    "box": {
+     "x": 0.47,
+     "y": 0.6,
+     "width": 0.82
+    },
+    "texts": [
+     "DISCIPLINE",
+     "IS",
+     "NOT",
+     "A",
+     "FEELING."
+    ]
+   }
+  },
+  {
+   "preset": "creator_bold",
+   "overrides": {
+    "font": {
+     "size": 0.03
+    },
+    "align": "left"
+   },
+   "aspect": 1.0,
+   "profile": "instagram_reels",
+   "words": [
+    "pacing,",
+    "and",
+    "standalone",
+    "structure",
+    "to",
+    "propose",
+    "boundaries,",
+    "and",
+    "then",
+    "you",
+    "decide"
+   ],
+   "expected": {
+    "lines": [
+     [
+      0,
+      1
+     ],
+     [
+      2
+     ],
+     [
+      3
+     ],
+     [
+      4,
+      5
+     ],
+     [
+      6,
+      7
+     ],
+     [
+      8,
+      9,
+      10
+     ]
+    ],
+    "line_y": [
+     0.52125,
+     0.55275,
+     0.58425,
+     0.61575,
+     0.64725,
+     0.67875
+    ],
+    "box": {
+     "x": 0.47,
+     "y": 0.6,
+     "width": 0.82
+    },
+    "texts": [
+     "PACING,",
+     "AND",
+     "STANDALONE",
+     "STRUCTURE",
+     "TO",
+     "PROPOSE",
+     "BOUNDARIES,",
+     "AND",
+     "THEN",
+     "YOU",
+     "DECIDE"
+    ]
+   }
+  },
+  {
+   "preset": "creator_bold",
+   "overrides": {
+    "font": {
+     "size": 0.03
+    },
+    "align": "left"
+   },
+   "aspect": 1.0,
+   "profile": "instagram_reels",
+   "words": [
+    "REAL",
+    "IQ",
+    "LOOKS",
+    "AT"
+   ],
+   "expected": {
+    "lines": [
+     [
+      0,
+      1,
+      2,
+      3
+     ]
+    ],
+    "line_y": [
+     0.6
+    ],
+    "box": {
+     "x": 0.47,
+     "y": 0.6,
+     "width": 0.82
+    },
+    "texts": [
+     "REAL",
+     "IQ",
+     "LOOKS",
+     "AT"
+    ]
+   }
+  },
+  {
+   "preset": "creator_bold",
+   "overrides": {
+    "font": {
+     "size": 0.03
+    },
+    "align": "left"
+   },
+   "aspect": 1.0,
+   "profile": "instagram_reels",
+   "words": [
+    "I"
+   ],
+   "expected": {
+    "lines": [
+     [
+      0
+     ]
+    ],
+    "line_y": [
+     0.6
+    ],
+    "box": {
+     "x": 0.47,
+     "y": 0.6,
+     "width": 0.82
+    },
+    "texts": [
+     "I"
+    ]
+   }
+  },
+  {
+   "preset": "creator_bold",
+   "overrides": {
+    "font": {
+     "size": 0.03
+    },
+    "align": "left"
+   },
+   "aspect": 1.0,
+   "profile": "instagram_reels",
+   "words": [
+    "Supercalifragilistic",
+    "words",
+    "never",
+    "fit",
+    "nicely",
+    "on",
+    "vertical",
+    "video",
+    "screens",
+    "at",
+    "all"
+   ],
+   "expected": {
+    "lines": [
+     [
+      0
+     ],
+     [
+      1
+     ],
+     [
+      2,
+      3
+     ],
+     [
+      4,
+      5,
+      6
+     ],
+     [
+      7,
+      8,
+      9,
+      10
+     ]
+    ],
+    "line_y": [
+     0.537,
+     0.5685,
+     0.6,
+     0.6315,
+     0.663
+    ],
+    "box": {
+     "x": 0.47,
+     "y": 0.6,
+     "width": 0.82
+    },
+    "texts": [
+     "SUPERCALIFRAGILISTIC",
+     "WORDS",
+     "NEVER",
+     "FIT",
+     "NICELY",
+     "ON",
+     "VERTICAL",
+     "VIDEO",
+     "SCREENS",
+     "AT",
+     "ALL"
+    ]
+   }
+  },
+  {
+   "preset": "creator_bold",
+   "overrides": {
+    "font": {
+     "size": 0.03
+    },
+    "align": "left"
+   },
+   "aspect": 1.7777777777777777,
+   "profile": "master",
+   "words": [
+    "Discipline",
+    "is",
+    "not",
+    "a",
+    "feeling."
+   ],
+   "expected": {
+    "lines": [
+     [
+      0,
+      1
+     ],
+     [
+      2,
+      3,
+      4
+     ]
+    ],
+    "line_y": [
+     0.58425,
+     0.61575
+    ],
+    "box": {
+     "x": 0.5,
+     "y": 0.6,
+     "width": 0.88
+    },
+    "texts": [
+     "DISCIPLINE",
+     "IS",
+     "NOT",
+     "A",
+     "FEELING."
+    ]
+   }
+  },
+  {
+   "preset": "creator_bold",
+   "overrides": {
+    "font": {
+     "size": 0.03
+    },
+    "align": "left"
+   },
+   "aspect": 1.7777777777777777,
+   "profile": "master",
+   "words": [
+    "pacing,",
+    "and",
+    "standalone",
+    "structure",
+    "to",
+    "propose",
+    "boundaries,",
+    "and",
+    "then",
+    "you",
+    "decide"
+   ],
+   "expected": {
+    "lines": [
+     [
+      0,
+      1
+     ],
+     [
+      2
+     ],
+     [
+      3
+     ],
+     [
+      4,
+      5
+     ],
+     [
+      6,
+      7
+     ],
+     [
+      8,
+      9,
+      10
+     ]
+    ],
+    "line_y": [
+     0.52125,
+     0.55275,
+     0.58425,
+     0.61575,
+     0.64725,
+     0.67875
+    ],
+    "box": {
+     "x": 0.5,
+     "y": 0.6,
+     "width": 0.88
+    },
+    "texts": [
+     "PACING,",
+     "AND",
+     "STANDALONE",
+     "STRUCTURE",
+     "TO",
+     "PROPOSE",
+     "BOUNDARIES,",
+     "AND",
+     "THEN",
+     "YOU",
+     "DECIDE"
+    ]
+   }
+  },
+  {
+   "preset": "creator_bold",
+   "overrides": {
+    "font": {
+     "size": 0.03
+    },
+    "align": "left"
+   },
+   "aspect": 1.7777777777777777,
+   "profile": "master",
+   "words": [
+    "REAL",
+    "IQ",
+    "LOOKS",
+    "AT"
+   ],
+   "expected": {
+    "lines": [
+     [
+      0,
+      1,
+      2,
+      3
+     ]
+    ],
+    "line_y": [
+     0.6
+    ],
+    "box": {
+     "x": 0.5,
+     "y": 0.6,
+     "width": 0.88
+    },
+    "texts": [
+     "REAL",
+     "IQ",
+     "LOOKS",
+     "AT"
+    ]
+   }
+  },
+  {
+   "preset": "creator_bold",
+   "overrides": {
+    "font": {
+     "size": 0.03
+    },
+    "align": "left"
+   },
+   "aspect": 1.7777777777777777,
+   "profile": "master",
+   "words": [
+    "I"
+   ],
+   "expected": {
+    "lines": [
+     [
+      0
+     ]
+    ],
+    "line_y": [
+     0.6
+    ],
+    "box": {
+     "x": 0.5,
+     "y": 0.6,
+     "width": 0.88
+    },
+    "texts": [
+     "I"
+    ]
+   }
+  },
+  {
+   "preset": "creator_bold",
+   "overrides": {
+    "font": {
+     "size": 0.03
+    },
+    "align": "left"
+   },
+   "aspect": 1.7777777777777777,
+   "profile": "master",
+   "words": [
+    "Supercalifragilistic",
+    "words",
+    "never",
+    "fit",
+    "nicely",
+    "on",
+    "vertical",
+    "video",
+    "screens",
+    "at",
+    "all"
+   ],
+   "expected": {
+    "lines": [
+     [
+      0
+     ],
+     [
+      1
+     ],
+     [
+      2,
+      3
+     ],
+     [
+      4,
+      5,
+      6
+     ],
+     [
+      7,
+      8,
+      9,
+      10
+     ]
+    ],
+    "line_y": [
+     0.537,
+     0.5685,
+     0.6,
+     0.6315,
+     0.663
+    ],
+    "box": {
+     "x": 0.5,
+     "y": 0.6,
+     "width": 0.88
+    },
+    "texts": [
+     "SUPERCALIFRAGILISTIC",
+     "WORDS",
+     "NEVER",
+     "FIT",
+     "NICELY",
+     "ON",
+     "VERTICAL",
+     "VIDEO",
+     "SCREENS",
+     "AT",
+     "ALL"
+    ]
+   }
+  }
+ ]
+}

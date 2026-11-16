@@ -1,8 +1,8 @@
 # ═══════════════════════════════════════════════════════════════════════════
-# STUDIO-Horizon — Production Docker Compose Stack
+# ReelIQ by Studio Horizon — Production Docker Compose Stack
 #
 # Services:
-#   api        — FastAPI server (REST endpoints, health checks, metrics)
+#   api        — FastAPI server + built ReelIQ web app (REST, health, metrics)
 #   worker     — Celery worker (pipeline execution: acquisition → export)
 #   redis      — Message broker + result backend for Celery
 #   postgres   — Persistent job, artifact, and metadata storage
@@ -25,16 +25,29 @@ x-logging: &default-logging
     max-file: "3"
 
 x-app-env: &app-env
-  HORIZON_DATABASE_URL: "postgresql://${POSTGRES_USER:-horizon}:${POSTGRES_PASSWORD:-horizon}@postgres:5432/${POSTGRES_DB:-studiohorizon}"
-  HORIZON_CELERY_BROKER_URL: "redis://redis:6379/0"
-  HORIZON_CELERY_RESULT_BACKEND: "redis://redis:6379/1"
+  HORIZON_DATABASE_URL: "postgresql+psycopg2://${POSTGRES_USER:-horizon}:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}@postgres:5432/${POSTGRES_DB:-studiohorizon}"
+  HORIZON_CELERY_BROKER_URL: "redis://:${REDIS_PASSWORD:?Set REDIS_PASSWORD in .env}@redis:6379/0"
+  HORIZON_CELERY_RESULT_BACKEND: "redis://:${REDIS_PASSWORD:?Set REDIS_PASSWORD in .env}@redis:6379/1"
   HORIZON_STORAGE_BASE: "/data"
+  # Whisper model + Hugging Face cache (incl. hf_xet) on the persistent volume:
+  # downloaded once, shared by workers, never under the container user's home.
+  HORIZON_WHISPER_MODEL_CACHE: "/data/models"
+  HF_HOME: "/data/models/hf"
+  HORIZON_TASK_MODE: "celery"
+  HORIZON_APP_NAME: "ReelIQ"
+  HORIZON_APP_TAGLINE: "Your videos. Smarter clips."
   HORIZON_CELERY_DEFAULT_QUEUE: "horizon.default"
   HORIZON_API_HOST: "0.0.0.0"
   HORIZON_API_PORT: "8000"
-  HORIZON_API_CORS_ORIGINS: "*"
+  # Exact origins only (comma-separated). Empty = same-origin (the SPA is
+  # served by the API). "*" is rejected by the API.
+  HORIZON_API_CORS_ORIGINS: "${API_CORS_ORIGINS:-}"
+  HORIZON_APP_ENV: "${APP_ENV:-development}"
+  # Prometheus bearer token for /api/v1/metrics (>= 32 chars); must match
+  # ./prometheus/metrics_token. Empty = admin sessions only.
+  HORIZON_METRICS_TOKEN: "${METRICS_TOKEN:-}"
   HORIZON_TELEMETRY_ENABLED: "${TELEMETRY_ENABLED:-true}"
-  HORIZON_OTEL_SERVICE_NAME: "studio-horizon"
+  HORIZON_OTEL_SERVICE_NAME: "reeliq"
   HORIZON_OTEL_ENDPOINT: "${OTEL_ENDPOINT:-}"
   HORIZON_QUEUE_ACQUISITION: "horizon.acquisition"
   HORIZON_QUEUE_NORMALIZATION: "horizon.normalization"
@@ -63,8 +76,13 @@ services:
       - "--save"
       - "60"
       - "1"
+      - "--requirepass"
+      - "${REDIS_PASSWORD:?Set REDIS_PASSWORD in .env}"
+    environment:
+      REDISCLI_AUTH: "${REDIS_PASSWORD:?Set REDIS_PASSWORD in .env}"
+    # Loopback only: the broker must never be reachable from the LAN.
     ports:
-      - "6379:6379"
+      - "127.0.0.1:${REDIS_PORT:-6379}:6379"
     volumes:
       - redis_data:/data
     healthcheck:
@@ -82,9 +100,10 @@ services:
     environment:
       POSTGRES_DB: "${POSTGRES_DB:-studiohorizon}"
       POSTGRES_USER: "${POSTGRES_USER:-horizon}"
-      POSTGRES_PASSWORD: "${POSTGRES_PASSWORD:-horizon}"
+      POSTGRES_PASSWORD: "${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}"
+    # Loopback only: the database must never be reachable from the LAN.
     ports:
-      - "5432:5432"
+      - "127.0.0.1:${POSTGRES_PORT:-5432}:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
     healthcheck:
@@ -102,8 +121,10 @@ services:
       context: .
       dockerfile: docker/Dockerfile
     command: ["python", "run_api.py"]
+    # Defaults to loopback. Set API_BIND=0.0.0.0 only behind a TLS reverse
+    # proxy, and only once authentication is enabled.
     ports:
-      - "${API_PORT:-8000}:8000"
+      - "${API_BIND:-127.0.0.1}:${API_PORT:-8000}:8000"
     environment:
       <<: *app-env
     volumes:
@@ -122,16 +143,41 @@ services:
     restart: unless-stopped
     logging: *default-logging
 
-  # ── Celery Worker ────────────────────────────────────────────────────
-  worker:
+  # ── Celery Workers ───────────────────────────────────────────────────
+  # Two processes from one image, because Celery concurrency is per worker,
+  # not per queue. Measured (cycle 5, 6-core laptop, 3.7 GB Docker VM): one
+  # transcription takes 600 MB and ~4 cores; 4 heavy stages at once exhausted
+  # memory and swap, slowed transcription >60x, starved lock heartbeats and
+  # hit time limits. Heavy stages therefore run one at a time in worker-media.
+  # Light stages: download/ingest, clip selection (seconds), export.
+  worker: &worker
     build:
       context: .
       dockerfile: docker/Dockerfile
-    command: ["python", "worker_main.py", "--concurrency", "${WORKER_CONCURRENCY:-4}", "--loglevel", "${WORKER_LOG_LEVEL:-INFO}", "--without-heartbeat", "--without-gossip", "--without-mingle"]
+    command: ["python", "worker_main.py", "--queues", "horizon.acquisition,horizon.clip_detection,horizon.export,horizon.default", "--concurrency", "${WORKER_CONCURRENCY:-2}", "--loglevel", "${WORKER_LOG_LEVEL:-INFO}", "--without-heartbeat", "--without-gossip", "--without-mingle"]
     environment:
       <<: *app-env
+      # SIGTERM -> Celery soft shutdown (orchestration/celery_app.py
+      # SOFT_SHUTDOWN_SECONDS): running tasks finish or are requeued at once.
+      REMAP_SIGTERM: "SIGQUIT"
+    # Longer than SOFT_SHUTDOWN_SECONDS, so Docker does not SIGKILL first.
+    stop_grace_period: 90s
+    # No core dumps. A pipe core_pattern (Docker Desktop: /wsl-capture-crash)
+    # ignores a limit of 0; only 1 disables it. A crashing child otherwise
+    # streams its memory for tens of seconds and stalls shutdown (cycle 5).
+    ulimits:
+      core: 1
     volumes:
       - horizon_data:/data
+    # The image's default HEALTHCHECK calls the API over HTTP; a worker serves
+    # none and would always be "unhealthy". Ping THIS worker's own node through
+    # the broker instead: healthy only if celery@<container hostname> answers OK.
+    healthcheck:
+      test: ["CMD-SHELL", "celery -A orchestration.celery_app:default_celery_app inspect ping -d \"celery@$${HOSTNAME}\" -t 10 | grep -q \"celery@$${HOSTNAME}: OK\""]
+      interval: 30s
+      timeout: 20s
+      retries: 3
+      start_period: 30s
     depends_on:
       postgres:
         condition: service_healthy
@@ -139,6 +185,16 @@ services:
         condition: service_healthy
     restart: unless-stopped
     logging: *default-logging
+
+  # Heavy stages: CPU/memory-bound (ffmpeg, Whisper, VAD + scene analysis, render).
+  worker-media:
+    <<: *worker
+    command: ["python", "worker_main.py", "--queues", "horizon.normalization,horizon.transcription,horizon.intelligence,horizon.rendering", "--concurrency", "${MEDIA_WORKER_CONCURRENCY:-1}", "--loglevel", "${WORKER_LOG_LEVEL:-INFO}", "--without-heartbeat", "--without-gossip", "--without-mingle"]
+    environment:
+      <<: *app-env
+      REMAP_SIGTERM: "SIGQUIT"
+      # Measured: 4 threads 57 s, 8 threads 158 s for the same 385 s of speech.
+      HORIZON_WHISPER_CPU_THREADS: "${WHISPER_CPU_THREADS:-4}"
 
   # ── Prometheus ───────────────────────────────────────────────────────
   prometheus:
@@ -150,7 +206,7 @@ services:
       - "--web.console.templates=/etc/prometheus/consoles"
       - "--web.enable-lifecycle"
     ports:
-      - "${PROMETHEUS_PORT:-9090}:9090"
+      - "127.0.0.1:${PROMETHEUS_PORT:-9090}:9090"
     volumes:
       - ./prometheus:/etc/prometheus:ro
       - prometheus_data:/prometheus
@@ -165,11 +221,11 @@ services:
     image: grafana/grafana:10.4.2
     environment:
       GF_SECURITY_ADMIN_USER: "${GRAFANA_USER:-admin}"
-      GF_SECURITY_ADMIN_PASSWORD: "${GRAFANA_PASSWORD:-admin}"
+      GF_SECURITY_ADMIN_PASSWORD: "${GRAFANA_PASSWORD:?Set GRAFANA_PASSWORD in .env}"
       GF_INSTALL_PLUGINS: ""
       GF_AUTH_ANONYMOUS_ENABLED: "false"
     ports:
-      - "${GRAFANA_PORT:-3000}:3000"
+      - "127.0.0.1:${GRAFANA_PORT:-3000}:3000"
     volumes:
       - ./grafana/datasources:/etc/grafana/provisioning/datasources:ro
       - ./grafana/dashboards:/etc/grafana/provisioning/dashboards:ro

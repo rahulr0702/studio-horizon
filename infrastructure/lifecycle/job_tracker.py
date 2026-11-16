@@ -34,50 +34,60 @@ JOB_STATE_QUEUED = "queued"
 JOB_STATE_DOWNLOADING = "downloading"
 JOB_STATE_NORMALIZING = "normalizing"
 JOB_STATE_TRANSCRIBING = "transcribing"
+JOB_STATE_ANALYZING = "analyzing"
 JOB_STATE_CLIP_DETECTING = "clip_detecting"
 JOB_STATE_RENDERING = "rendering"
 JOB_STATE_EXPORTING = "exporting"
 JOB_STATE_COMPLETED = "completed"
 JOB_STATE_FAILED = "failed"
+JOB_STATE_CANCELLED = "cancelled"
 
 VALID_STATES = {
     JOB_STATE_QUEUED,
     JOB_STATE_DOWNLOADING,
     JOB_STATE_NORMALIZING,
     JOB_STATE_TRANSCRIBING,
+    JOB_STATE_ANALYZING,
     JOB_STATE_CLIP_DETECTING,
     JOB_STATE_RENDERING,
     JOB_STATE_EXPORTING,
     JOB_STATE_COMPLETED,
     JOB_STATE_FAILED,
+    JOB_STATE_CANCELLED,
 }
 
 # Allowed transitions (current → set of next states)
 ALLOWED_TRANSITIONS: dict[str, set[str]] = {
     JOB_STATE_QUEUED: {
-        JOB_STATE_DOWNLOADING, JOB_STATE_FAILED,
+        JOB_STATE_DOWNLOADING, JOB_STATE_FAILED, JOB_STATE_CANCELLED,
     },
     JOB_STATE_DOWNLOADING: {
-        JOB_STATE_NORMALIZING, JOB_STATE_FAILED,
+        JOB_STATE_NORMALIZING, JOB_STATE_TRANSCRIBING,
+        JOB_STATE_FAILED, JOB_STATE_CANCELLED,
     },
     JOB_STATE_NORMALIZING: {
-        JOB_STATE_TRANSCRIBING, JOB_STATE_FAILED,
+        JOB_STATE_TRANSCRIBING, JOB_STATE_FAILED, JOB_STATE_CANCELLED,
     },
     JOB_STATE_TRANSCRIBING: {
-        JOB_STATE_CLIP_DETECTING, JOB_STATE_COMPLETED,
-        JOB_STATE_FAILED,
+        JOB_STATE_ANALYZING, JOB_STATE_CLIP_DETECTING,
+        JOB_STATE_COMPLETED, JOB_STATE_FAILED, JOB_STATE_CANCELLED,
+    },
+    JOB_STATE_ANALYZING: {
+        JOB_STATE_CLIP_DETECTING, JOB_STATE_FAILED, JOB_STATE_CANCELLED,
     },
     JOB_STATE_CLIP_DETECTING: {
-        JOB_STATE_RENDERING, JOB_STATE_COMPLETED, JOB_STATE_FAILED,
+        JOB_STATE_RENDERING, JOB_STATE_COMPLETED,
+        JOB_STATE_FAILED, JOB_STATE_CANCELLED,
     },
     JOB_STATE_RENDERING: {
-        JOB_STATE_EXPORTING, JOB_STATE_FAILED,
+        JOB_STATE_EXPORTING, JOB_STATE_FAILED, JOB_STATE_CANCELLED,
     },
     JOB_STATE_EXPORTING: {
-        JOB_STATE_COMPLETED, JOB_STATE_FAILED,
+        JOB_STATE_COMPLETED, JOB_STATE_FAILED, JOB_STATE_CANCELLED,
     },
     JOB_STATE_COMPLETED: set(),
     JOB_STATE_FAILED: set(),
+    JOB_STATE_CANCELLED: set(),
 }
 
 
@@ -112,6 +122,10 @@ class JobTracker:
         source_type: str,
         source_url: Optional[str] = None,
         content_hash: Optional[str] = None,
+        title: Optional[str] = None,
+        config: Optional[dict[str, Any]] = None,
+        stages: Optional[list[dict[str, Any]]] = None,
+        owner_id: Optional[str] = None,
     ) -> Any:
         """
         Create a new job in the database.
@@ -130,7 +144,15 @@ class JobTracker:
             source_url=source_url,
             content_hash=content_hash,
             status=JOB_STATE_QUEUED,
+            title=title,
+            config=config,
+            stages=stages,
+            owner_id=owner_id,
         )
+
+    def update(self, video_id: str, **fields: Any) -> Any:
+        """Update persisted job fields without state-machine validation."""
+        return self._repo.update_job(video_id, **fields)
 
     def transition(
         self,
@@ -153,8 +175,17 @@ class JobTracker:
 
         current = job.status
 
-        # Allow completed/failed to be set from any state via force=True
-        # Otherwise validate
+        # Cancellation is terminal. Retrying a cancelled job is an explicit
+        # repository update in the retry endpoint, not a worker transition.
+        if current == JOB_STATE_CANCELLED:
+            self._logger.warning(
+                f"Ignoring transition from cancelled job {video_id[:12]}... "
+                f"to {new_status}"
+            )
+            return False
+
+        # Allow completed/failed to be set from any non-cancelled state.
+        # Otherwise validate.
         if new_status not in VALID_STATES:
             self._logger.error(
                 f"Invalid state {new_status!r} for job {video_id[:12]}..."
@@ -162,7 +193,10 @@ class JobTracker:
             return False
 
         allowed = ALLOWED_TRANSITIONS.get(current, set())
-        if new_status not in allowed and new_status not in (
+        # Re-entering the current state is not an error: the local coordinator
+        # marks a stage before the stage task does. The update still applies
+        # (progress and other fields), without a misleading ERROR log line.
+        if new_status != current and new_status not in allowed and new_status not in (
             JOB_STATE_COMPLETED, JOB_STATE_FAILED
         ):
             self._logger.error(
@@ -175,6 +209,7 @@ class JobTracker:
             video_id=video_id,
             status=new_status,
             error_message=error,
+            guard_cancelled=True,
             **extra_fields,
         )
 
@@ -210,12 +245,18 @@ class JobTracker:
         """Get a job by video_id."""
         return self._repo.get_job(video_id)
 
+    def is_cancelled(self, video_id: str) -> bool:
+        """Return whether the persisted job is currently cancelled."""
+        job = self.get(video_id)
+        return bool(job and job.status == JOB_STATE_CANCELLED)
+
     def list(
         self,
         status: Optional[str] = None,
         source_type: Optional[str] = None,
         limit: int = 100,
         offset: int = 0,
+        include_archived: bool = False,
     ) -> list[Any]:
         """List jobs with optional filters."""
         return self._repo.list_jobs(
@@ -223,6 +264,7 @@ class JobTracker:
             source_type=source_type,
             limit=limit,
             offset=offset,
+            include_archived=include_archived,
         )
 
     def delete(self, video_id: str) -> bool:
@@ -256,6 +298,19 @@ class JobTracker:
     ) -> int:
         """Persist clip candidates."""
         return self._repo.save_clip_candidates(
+            video_id=video_id,
+            clips=clips,
+            job_id=job_id,
+        )
+
+    def replace_clip_candidates(
+        self,
+        video_id: str,
+        clips: list[dict],
+        job_id: Optional[str] = None,
+    ) -> int:
+        """Atomically replace the persisted clip candidate set."""
+        return self._repo.replace_clip_candidates(
             video_id=video_id,
             clips=clips,
             job_id=job_id,

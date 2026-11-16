@@ -24,6 +24,7 @@ from services.video_rendering_engine.ffmpeg.filter_graph import (
     FilterGraph,
     ScaleFilter,
     CropFilter,
+    RawFilter,
     SubtitlesFilter,
     NullFilter,
 )
@@ -336,6 +337,7 @@ class RenderCommandBuilder:
         subtitle_path: Optional[str] = None,
         crop_params: Optional[dict[str, int]] = None,
         ffmpeg_bin: str = "ffmpeg",
+        layout: str = "fill",
     ) -> RenderCommandBuilder:
         """
         Convenience factory: build a RenderCommandBuilder for a single clip.
@@ -351,6 +353,8 @@ class RenderCommandBuilder:
             subtitle_path: Optional ASS/SRT subtitle file path.
             crop_params: Optional crop dict with x, y, width, height.
             ffmpeg_bin: FFmpeg binary path.
+            layout: "fill" (aspect-fill crop) or "fit_blur" (whole frame
+                over a blurred copy of itself). A crop override always fills.
 
         Returns:
             Configured RenderCommandBuilder.
@@ -360,48 +364,78 @@ class RenderCommandBuilder:
         builder.input(source_path)
         builder.start_end(start_time, end_time)
         builder.encoder(profile)
+        builder.fps(profile.fps)
 
-        # Build filter graph
+        # Build filter graph. Crop overrides are expressed in source pixels,
+        # so they must be applied before scaling to the target frame.
         graph = FilterGraph()
-        out_label = "v0"
 
-        # Scale to profile dimensions, preserving aspect
-        scaled_label = "scaled"
-        graph.add_node(
-            ScaleFilter(
-                width=profile.width,
-                height=profile.height,
-                force_aspect="decrease",
-            ).set_output(scaled_label),
-        )
-
-        # Apply crop if specified
+        current_in = ""
         if crop_params:
-            crop_out = "cropped"
-            cw = crop_params.get("width", profile.width)
-            ch = crop_params.get("height", profile.height)
-            cx = crop_params.get("x", 0)
-            cy = crop_params.get("y", 0)
+            cw = max(2, int(crop_params.get("width", profile.width)))
+            ch = max(2, int(crop_params.get("height", profile.height)))
+            # H.264 requires even dimensions.
+            cw -= cw % 2
+            ch -= ch % 2
+            cx = max(0, int(crop_params.get("x", 0)))
+            cy = max(0, int(crop_params.get("y", 0)))
             graph.add_node(
                 CropFilter(
                     width=cw, height=ch, x=cx, y=cy,
-                ).set_input(scaled_label).set_output(crop_out),
+                ).set_output("source_crop"),
             )
-            current_in = crop_out
-        else:
-            # Center crop to exact dimensions (pillarbox/letterbox removal)
-            crop_out = "centered"
-            graph.add_node(
-                CropFilter(
-                    width=profile.width,
-                    height=profile.height,
-                    x=f"({profile.width}-iw)/2",
-                    y=f"({profile.height}-ih)/2",
-                ).set_input(scaled_label).set_output(crop_out),
-            )
-            current_in = crop_out
+            current_in = "source_crop"
 
-        # Burn subtitles
+        if layout == "fit_blur" and not crop_params:
+            w, h = profile.width, profile.height
+            graph.add_node(RawFilter(
+                f"split=2[bgsrc][fgsrc];"
+                f"[bgsrc]scale={w}:{h}:force_original_aspect_ratio=increase,"
+                f"crop={w}:{h},boxblur=20:2[bg];"
+                f"[fgsrc]scale={w}:{h}:force_original_aspect_ratio=decrease[fg];"
+                f"[bg][fg]overlay=(W-w)/2:(H-h)/2,setsar=1[centered]"
+            ))
+            current_in = "centered"
+            return cls._finish_clip(builder, graph, current_in, subtitle_path, profile, output_path)
+
+        # Aspect-fill: scale up so both dimensions cover the target, then
+        # centre-crop the overflow. This never leaves letterbox bars and
+        # never crops beyond the available frame.
+        scaled_label = "scaled"
+        scale_node = ScaleFilter(
+            width=profile.width,
+            height=profile.height,
+            force_aspect="increase",
+        ).set_output(scaled_label)
+        if current_in:
+            scale_node.set_input(current_in)
+        graph.add_node(scale_node)
+
+        crop_out = "centered"
+        graph.add_node(
+            CropFilter(
+                width=profile.width,
+                height=profile.height,
+                # Offsets are (input - output) / 2. The previous
+                # "(output - input) / 2" was negative, FFmpeg clamped it to 0,
+                # and every vertical clip showed the LEFT edge of the frame.
+                x="(iw-ow)/2",
+                y="(ih-oh)/2",
+            ).set_input(scaled_label).set_output(crop_out),
+        )
+        current_in = crop_out
+        return cls._finish_clip(builder, graph, current_in, subtitle_path, profile, output_path)
+
+    @staticmethod
+    def _finish_clip(
+        builder: "RenderCommandBuilder",
+        graph: FilterGraph,
+        current_in: str,
+        subtitle_path: Optional[str],
+        profile: ExportProfile,
+        output_path: str,
+    ) -> "RenderCommandBuilder":
+        """Burn subtitles, map video and audio, set the output."""
         if subtitle_path:
             sub_out = "subs"
             graph.add_node(
@@ -412,10 +446,10 @@ class RenderCommandBuilder:
             )
             current_in = sub_out
 
-        graph.add_node(NullFilter().set_input(current_in).set_output(out_label))
+        graph.add_node(NullFilter().set_input(current_in).set_output("v0"))
 
         builder.filter_complex(graph)
-        builder.add_map(f"[{out_label}]")
+        builder.add_map("[v0]")
         builder.add_map("0:a?")  # best audio stream, if any
         builder.movflags("+faststart")
         builder.output(output_path)

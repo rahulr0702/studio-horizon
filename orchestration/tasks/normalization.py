@@ -31,6 +31,7 @@ from services.video_acquisition.normalizers.normalization_pipeline import (
 )
 
 from .base import HorizonTask
+from .dispatch import dispatch_next
 
 
 @shared_task(
@@ -68,7 +69,11 @@ def normalise_media(
         )
 
         if artifact_path.exists():
-            self._log_idempotent_skip(video_id, artifact_path)
+            _log_idempotent_skip(video_id, artifact_path)
+            # Same status step as a real normalisation: without it a reused
+            # artifact (retry after a crash) leaves the job "normalizing" and
+            # rendering's normalizing->exporting transition never dispatches export.
+            default_job_tracker.transition(video_id, "transcribing")
             duration_ms = (time.monotonic() - start) * 1000
 
             result = {
@@ -81,7 +86,8 @@ def normalise_media(
                 "error": None,
             }
 
-            next_task.delay(
+            dispatch_next(
+                next_task,
                 video_id=video_id,
                 video_path=str(artifact_path),
                 audio_path=audio_path,
@@ -118,7 +124,8 @@ def normalise_media(
             "error": None,
         }
 
-        next_task.delay(
+        dispatch_next(
+            next_task,
             video_id=video_id,
             video_path=str(norm_result.output_path),
             audio_path=audio_path,
@@ -140,18 +147,19 @@ def normalise_media(
             "error": str(exc),
         }
 
-    def _log_idempotent_skip(self, video_id: str, path: Path) -> None:
-        """Log that normalization was skipped due to existing artifact."""
-        from infrastructure.observability.storage_logger import (
-            default_storage_logger,
-        )
 
-        default_storage_logger.info(
-            "Normalization skipped — artifact exists",
-            extra={
-                "video_id": video_id,
-                "artifact_path": str(path),
-                "stage": "normalization",
-                "reason": "idempotent_reuse",
-            },
-        )
+def _log_idempotent_skip(video_id: str, path: Path) -> None:
+    """Log that normalization was skipped due to existing artifact."""
+    from infrastructure.observability.storage_logger import (
+        default_storage_logger,
+    )
+
+    default_storage_logger.info(
+        "Normalization skipped — artifact exists",
+        extra={
+            "video_id": video_id,
+            "artifact_path": str(path),
+            "stage": "normalization",
+            "reason": "idempotent_reuse",
+        },
+    )

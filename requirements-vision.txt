@@ -1,0 +1,17 @@
+# Optional face-aware framing (services/video_rendering_engine/crop/face_framing.py).
+# Installed only when the image is built with --build-arg INSTALL_VISION=true.
+# The Dockerfile wheels with --no-deps, so every dependency is listed and pinned.
+# Checked against the app image (cycle 5): numpy 2.4.6 and flatbuffers 25.12.19
+# come from requirements.txt and are NOT changed; nothing here overlaps them.
+# The GUI OpenCV build is replaced by the headless one (no libGL in the slim
+# image); mediapipe's sounddevice dependency is not needed for face detection.
+mediapipe==1.2.3
+absl-py==2.5.1
+opencv-contrib-python-headless==5.0.0.93
+matplotlib==3.11.2
+contourpy==1.3.3
+cycler==0.12.1
+fonttools==4.68.0
+kiwisolver==1.5.1
+pillow==13.0.0
+pyparsing==3.3.3

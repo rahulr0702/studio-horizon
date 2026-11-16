@@ -12,6 +12,17 @@ Tasks are designed to be:
 
 Task naming convention:
   orchestration.tasks.{stage}.{operation}
+
+Importing all task modules here ensures that Celery's autodiscovery
+registers every @shared_task when the package is loaded.
 """
 
 from __future__ import annotations
+
+from . import acquisition
+from . import normalization
+from . import transcription
+from . import intelligence
+from . import clip_detection
+from . import rendering
+from . import export

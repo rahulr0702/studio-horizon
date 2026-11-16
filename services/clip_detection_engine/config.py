@@ -208,3 +208,9 @@ class ClipDetectionConfig:
 
 
 default_config = ClipDetectionConfig()
+
+# Tests must never reach real data (see infrastructure/test_guard.py).
+if default_config.STORAGE_BASE:
+    from infrastructure.test_guard import check_storage_path as _check_storage  # noqa: E402
+
+    _check_storage(default_config.STORAGE_BASE, source="HORIZON_STORAGE_BASE")

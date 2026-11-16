@@ -4,7 +4,13 @@
 pydantic>=2.6,<3.0
 
 # ── Video Acquisition ─────────────────────────────────────────────────────────
-yt-dlp>=2024.1.0
+# The [default] extra installs yt-dlp-ejs, which supplies the JavaScript
+# challenge solver required by current YouTube extraction. A Node.js or Deno
+# runtime must also be present on the host (Node 22+ recommended).
+yt-dlp[default]>=2026.10.21
+# Listed explicitly so the Docker wheel stage (which uses --no-deps) also
+# carries the solver wheel into the runtime image.
+yt-dlp-ejs>=0.8.0
 
 # ── Transcription Engine ──────────────────────────────────────────────────────
 faster-whisper>=1.0.0
@@ -13,13 +19,15 @@ numpy>=1.26.0
 av>=11.0.0
 
 # ── Database / Persistence ─────────────────────────────────────────────────────
-sqlalchemy>=2.0,<3.0
+sqlalchemy>=2.0,<2.1  # 2.1 defaults postgresql:// to psycopg v3 (not installed)
 
 # ── Dev / Testing ─────────────────────────────────────────────────────────────
 pytest>=8.0
 pytest-cov>=4.0
 pytest-mock>=3.12
 httpx>=0.27.0
+# Redis + Lua in tests (D6 ownership scripts); test-only.
+fakeredis[lua]==2.40.0
 
 # ── Observability ──────────────────────────────────────────────────────────────
 prometheus_client>=0.19,<1.0
@@ -27,6 +35,8 @@ prometheus_client>=0.19,<1.0
 # ── API Service ───────────────────────────────────────────────────────────────
 fastapi>=0.115.0,<1.0
 uvicorn[standard]>=0.30.0
+# Required by FastAPI for multipart form uploads (POST /jobs/upload).
+python-multipart>=0.0.18
 
 # ── Orchestration / Async Workers ─────────────────────────────────────────────
 celery>=5.4.0,<6.0

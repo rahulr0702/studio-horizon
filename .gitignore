@@ -38,9 +38,15 @@ coverage.xml
 
 # ── Environment ─────────────────────────────────────────────────────────────
 .env
+.env.local
 !.env.example
 *.env.local
 *.env.production
+
+# ── Frontend ────────────────────────────────────────────────────────────────
+frontend/node_modules/
+frontend/dist/
+frontend/.vite/
 
 # ── Docker ──────────────────────────────────────────────────────────────────
 .docker/
@@ -78,3 +84,63 @@ docker-compose.override.yml
 .DS_Store
 Thumbs.db
 desktop.ini
+# Python generated files
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Test and coverage output
+.coverage
+htmlcov/
+
+# Generated media and debug output
+/data/outputs/
+/data/temp/
+/outputs/
+/temp/
+/artifacts/
+
+# Temporary logs
+*.log
+
+# Local backups and temporary debugging scripts
+Dockerfile_backup.txt
+docker-compose.yml.bak
+build_test.py
+debug_cmd*.py
+fix.py
+fix_compose.py
+fix_docker.py
+modify_compose.py
+quick_test.py
+runpy.py
+temp.py
+temp_script.py
+test_whisper_direct.py
+
+# Local test output files
+full_test_results.txt
+pipeline_output.txt
+pytest_output.txt
+relevant_tests.txt
+transcription_test_results*.txt
+transcription_tests.txt
+video_acq_test.txt
+test.txt
+
+# Generated local video files
+audio_fixed.mp4
+audio_with_audio.mp4
+test_audio_only.mp4
+test_output_*.mp4
+test_temp.mp4
+test_video.mp4
+video_with_audio*.mp4
+
+# Root-level duplicate contract
+/media_contracts.py
+
+# Prometheus scrape token (secret)
+prometheus/metrics_token

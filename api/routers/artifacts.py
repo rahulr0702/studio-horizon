@@ -10,9 +10,11 @@ Endpoints:
 
 from __future__ import annotations
 
-from fastapi import APIRouter, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, status
 
+from api.dependencies.ownership import get_owned_job
 from api.schemas.artifacts import ArtifactListResponse
+from infrastructure.database.models import MediaJob
 from api.services.artifact_service import default_artifact_service
 
 from ..versioning import v1_router
@@ -27,6 +29,7 @@ artifacts_router = v1_router(tags=["Artifacts"])
 )
 async def list_artifacts(
     video_id: str,
+    job: MediaJob = Depends(get_owned_job),
 ) -> ArtifactListResponse:
     """
     Get all file artifacts produced by a processing job.

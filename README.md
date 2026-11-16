@@ -1,216 +1,340 @@
-# `video_acquisition` — Studio Horizon
+# ReelIQ by Studio Horizon
 
-Media ingestion module. The entry point for all video content in the platform.
+**Your videos. Smarter clips.**
 
----
+ReelIQ turns a long video into short, platform-ready clips. Upload a file (or
+import from YouTube), let the pipeline transcribe and analyse it, then review,
+edit, and export real MP4s — with burned-in captions and vertical framing.
 
-## Responsibilities
-
-| Stage | What happens |
-|---|---|
-| 1. URL Validation | Classifies and normalises the source URL |
-| 2. Download | yt-dlp download with exponential-backoff retries |
-| 3. Integrity Check | ffprobe validates streams and container |
-| 4. Metadata Extraction | Resolution, FPS, codecs, duration |
-| 5. Normalisation | Re-encodes to H.264/AAC/MP4 if needed |
-| 6. Audio Extraction | WAV track for transcription_engine (16kHz mono) |
-| 7. Thumbnail | JPEG keyframe for UI preview |
-| 8. Contract Assembly | Returns `MediaObject` to caller |
+This repository contains the complete product: the Python media pipeline, the
+FastAPI backend, and the React web app. It is a local, single-tenant prototype;
+there are no accounts, payments, or hosted services.
 
 ---
 
-## Quick Start
+## What works end to end
 
-```python
-from services.video_acquisition import acquire_from_youtube, acquire_from_local, MediaStatus
-from pathlib import Path
+1. **Import** — upload MP4/MOV/M4V/WebM/MKV/AVI, or submit a YouTube URL.
+2. **Process** — acquisition → normalisation → faster-whisper transcription →
+   clip detection → FFmpeg rendering → export manifest.
+3. **Review** — every project is persisted; refresh or restart the server and
+   real job state is still there.
+4. **Edit** — trim, retitle, change caption text/style/size/offset, and choose a
+   crop or platform profile. Re-render produces a new MP4 from the edits.
+5. **Export** — download an individual clip or a ZIP of all ready clips, with a
+   `manifest.json`. The files are real H.264/AAC videos.
 
-# From YouTube
-result = acquire_from_youtube("https://youtu.be/dQw4w9WgXcQ")
-
-if result.status == MediaStatus.READY:
-    print(result.local_video_path)  # /path/to/normalised.mp4
-    print(result.fps)               # 30.0
-    print(result.duration_seconds)  # 212.0
-    print(result.to_pipeline_dict())  # safe JSON dict for IPC
-else:
-    print(f"Failed: {result.error_message}")
-
-# From local file
-result = acquire_from_local(Path("/uploads/podcast.mp4"), title="Episode 42")
-```
+The dashboard, project page, and clip editor read live capabilities from the
+backend, so options that are not implemented are not advertised.
 
 ---
 
-## Module Structure
+## Requirements
 
-```
-video_acquisition/
-│
-├── contracts/
-│   └── media_contracts.py      # MediaObject, VideoInfo, AudioInfo, Resolution
-│
-├── downloader/
-│   └── youtube_downloader.py   # yt-dlp wrapper with retry + staging
-│
-├── exceptions/
-│   └── acquisition_errors.py   # Typed exception hierarchy
-│
-├── metadata/
-│   ├── extractor.py            # ffprobe → typed structs
-│   └── thumbnail_handler.py    # FFmpeg thumbnail extraction
-│
-├── normalizers/
-│   └── media_normalizer.py     # H.264/AAC/MP4 normalisation + audio extraction
-│
-├── temp_manager/
-│   └── file_tracker.py         # Temp file lifecycle + cleanup
-│
-├── validators/
-│   ├── url_validator.py        # URL classification, YouTube ID extraction
-│   └── media_validator.py      # Post-download integrity checks
-│
-├── tests/
-│   └── test_video_acquisition.py
-│
-├── config.py                   # All env-var-backed runtime config
-├── entrypoint.py               # Public API — import from here only
-├── logging_config.py           # Structured JSON/human logging
-└── requirements.txt
-```
-
----
-
-## Output Contract — `MediaObject`
-
-```python
-MediaObject(
-    video_id       = "550e8400-...",          # UUID
-    source_type    = "youtube",
-    source_url     = "https://youtube.com/watch?v=...",
-    title          = "My Video",
-    duration_seconds = 212.5,
-
-    video = VideoInfo(
-        codec      = "h264",
-        fps        = 30.0,
-        resolution = Resolution(width=1920, height=1080),
-        bitrate_kbps = 4000,
-    ),
-    audio = AudioInfo(
-        codec       = "aac",
-        channels    = 2,
-        sample_rate = 44100,
-    ),
-
-    local_video_path  = "/storage/media/<id>_normalised.mp4",
-    local_audio_path  = "/storage/audio/<id>.wav",     # 16kHz mono WAV for Whisper
-    thumbnail_path    = "/storage/thumbnails/<id>.jpg",
-
-    status            = "ready",              # or "failed"
-    error_message     = None,
-    was_normalized    = True,
-    download_duration_seconds = 14.3,
-)
-```
-
-Downstream modules consume `MediaObject` — they should never import internal submodules.
-
----
-
-## Configuration (Environment Variables)
-
-| Variable | Default | Description |
+| Dependency | Tested with | Notes |
 |---|---|---|
-| `HORIZON_STORAGE_BASE` | `$TMPDIR/studiohorizon` | Root storage directory |
-| `HORIZON_DOWNLOAD_TIMEOUT` | `300` | Per-attempt timeout (seconds) |
-| `HORIZON_DOWNLOAD_MAX_RETRIES` | `3` | Total download attempts |
-| `HORIZON_DOWNLOAD_RETRY_DELAY` | `2.0` | Initial retry delay (seconds) |
-| `HORIZON_DOWNLOAD_RETRY_BACKOFF` | `2.0` | Exponential backoff multiplier |
-| `HORIZON_YTDLP_FORMAT` | `bestvideo[height<=1080]+bestaudio` | yt-dlp format selector |
-| `HORIZON_NORMALIZE_FPS` | `0` | Target FPS (0 = preserve) |
-| `HORIZON_NORMALIZE_SAMPLE_RATE` | `44100` | Audio sample rate |
-| `HORIZON_NORMALIZE_CHANNELS` | `2` | Audio channels |
-| `HORIZON_MIN_FREE_DISK_BYTES` | `2147483648` | Minimum free disk (2 GB) |
-| `HORIZON_FFMPEG_BIN` | `ffmpeg` | FFmpeg binary path |
-| `HORIZON_FFPROBE_BIN` | `ffprobe` | ffprobe binary path |
-| `LOG_LEVEL` | `INFO` | Logging level |
-| `LOG_FORMAT` | `human` (dev) / `json` (prod) | Log format |
-| `APP_ENV` | `development` | `production` enables JSON logs |
+| Python | 3.11.2 | 3.10+ should work |
+| Node.js / npm | 24.15.0 / 11.12.1 | Node 22+ for YouTube ingest; 20+ for the frontend build |
+| FFmpeg + ffprobe | 8.0.1 | Must be on `PATH` |
+| Disk | ~2 GB free | Whisper model + media + renders |
+| Docker | optional | Only for the Celery/Postgres stack |
+
+The first transcription downloads the faster-whisper `base` model unless it is
+already cached. Plan for that one-time network use.
 
 ---
 
-## System Requirements
+## Quick start (local mode — recommended)
 
-- **Python** 3.10+
-- **FFmpeg** 6.0+ (must be on PATH, or set `HORIZON_FFMPEG_BIN`)
-- **yt-dlp** (installed via pip)
+Local mode runs the pipeline in an in-process worker pool with SQLite. It needs
+no Redis, Postgres, or Docker.
 
-Install FFmpeg:
-- macOS: `brew install ffmpeg`
-- Ubuntu: `sudo apt install ffmpeg`
-- Windows: https://ffmpeg.org/download.html
+### Windows PowerShell
 
----
+```powershell
+py -3.11 -m venv .venv
+.\.venv\Scripts\Activate.ps1
+pip install -r requirements.txt
 
-## Running Tests
+cd frontend
+npm install
+npm run build
+cd ..
+
+python run_api.py
+```
+
+Open <http://127.0.0.1:8000>.
+
+### macOS / Linux
 
 ```bash
+python3.11 -m venv .venv
+source .venv/bin/activate
 pip install -r requirements.txt
-pytest services/video_acquisition/tests/ -v --cov=services.video_acquisition
+
+cd frontend
+npm install
+npm run build
+cd ..
+
+python run_api.py
 ```
+
+FastAPI serves the built frontend and the API from the same origin. If you edit
+the frontend, either rebuild (`npm run build`) or run the Vite dev server:
+
+```bash
+cd frontend
+npm run dev        # http://127.0.0.1:5173, proxies /api to :8000
+```
+
+### Where data lives
+
+By default all state stays inside the repository and is git-ignored:
+
+```
+data/reeliq/
+├── horizon.db          # SQLite job/clip metadata
+├── media/              # uploaded sources
+├── normalized/         # pipeline-ready MP4s
+├── audio/              # 16 kHz mono WAV
+├── transcripts/        # transcript JSON
+├── clip_candidates/    # detected clip metadata
+├── rendered_clips/     # edited/final MP4s
+├── exports/            # ZIP export staging
+└── thumbnails/
+```
+
+To move storage or use a different database, create `.env.local` (loaded
+automatically; the production-style `.env` is intentionally not loaded):
+
+```dotenv
+HORIZON_STORAGE_BASE=C:/ReelIQData
+HORIZON_DATABASE_URL=sqlite:///C:/ReelIQData/horizon.db
+HORIZON_LOCAL_JOB_CONCURRENCY=1
+```
+
+Local mode defaults to concurrency 1 because a single faster-whisper model
+instance is not documented as thread-safe. Raise it only after adding model
+pooling.
 
 ---
 
-## Failure Handling
+## Processing modes
 
-| Error | Recovery | Behaviour |
+### Local (default)
+
+```dotenv
+HORIZON_TASK_MODE=local
+```
+
+- Runs stages sequentially in a bounded thread pool inside the API process.
+- Persists stage state, progress, errors, and outputs to SQLite.
+- Jobs that were genuinely dispatched are resumed after a server restart when
+  their source file is still available.
+- Best for a single operator on one machine.
+
+### Celery + Redis + Postgres
+
+```dotenv
+HORIZON_TASK_MODE=celery
+HORIZON_DATABASE_URL=postgresql://horizon:horizon@localhost:5432/studiohorizon
+HORIZON_CELERY_BROKER_URL=redis://localhost:6379/0
+HORIZON_CELERY_RESULT_BACKEND=redis://localhost:6379/1
+HORIZON_STORAGE_BASE=/data
+```
+
+Start the API and at least one worker:
+
+```bash
+python run_api.py
+python worker_main.py --concurrency 2 --loglevel INFO
+```
+
+Celery mode routes each stage to its own queue (`horizon.acquisition`,
+`horizon.normalization`, `horizon.transcription`, `horizon.clip_detection`,
+`horizon.rendering`, `horizon.export`). A worker started without `--queues`
+consumes the default queue list; see `worker_main.py` for the exact routing.
+
+### Docker Compose
+
+The Compose stack adds Redis, Postgres, Prometheus, and Grafana. The image
+builds the React app in a Node stage and copies `frontend/dist` into the image,
+so no local frontend build is required for Compose.
+
+```bash
+docker compose up -d --build
+# API + web app: http://localhost:8000
+# Prometheus:    http://localhost:9090
+# Grafana:       http://localhost:3000
+```
+
+Set `POSTGRES_PASSWORD` and `GRAFANA_PASSWORD` in your environment before
+exposing anything. Compose mode has not been exercised in this environment
+because the Docker daemon was unavailable; local mode is the verified path.
+
+---
+
+## Configuration
+
+All settings are environment variables with safe defaults. The most useful:
+
+| Variable | Default | Purpose |
 |---|---|---|
-| Invalid URL | No | Returns FAILED MediaObject immediately |
-| Private video | No | Returns FAILED MediaObject immediately |
-| Network error | Yes | Retries with backoff |
-| Download timeout | Yes | Retries with backoff |
-| Partial download | Yes | Retries (yt-dlp resumes) |
-| Disk full | No | Returns FAILED MediaObject |
-| FFmpeg failure | No | Returns FAILED MediaObject |
-| Corrupt media | No | Returns FAILED MediaObject |
-| Thumbnail failure | N/A | Non-fatal — MediaObject is still READY |
-| Audio extraction failure | N/A | Non-fatal — downstream handles gracefully |
+| `HORIZON_TASK_MODE` | `local` | `local` or `celery` |
+| `HORIZON_STORAGE_BASE` | `./data/reeliq` | Media, DB, render root |
+| `HORIZON_DATABASE_URL` | SQLite in storage base | SQLAlchemy URL |
+| `HORIZON_API_HOST` / `HORIZON_API_PORT` | `127.0.0.1` / `8000` | Bind address (Compose overrides to `0.0.0.0` inside the container) |
+| `HORIZON_API_MAX_UPLOAD_SIZE_MB` | `1024` | Upload limit |
+| `HORIZON_LOCAL_JOB_CONCURRENCY` | `1` | Local worker threads |
+| `HORIZON_DEFAULT_CLIP_COUNT` | `5` | Default clips per project |
+| `HORIZON_MAX_CLIP_COUNT` | `10` | Maximum clips per project |
+| `HORIZON_PRODUCT_MIN_CLIP_SECONDS` | `5` | Minimum clip length |
+| `HORIZON_PRODUCT_MAX_CLIP_SECONDS` | `60` | Maximum clip length |
+| `HORIZON_MAX_VIDEO_DURATION_SECONDS` | `10800` | Source duration cap |
+| `HORIZON_V2_SELECTION_ENABLED` | `false` | Opt-in V2 production decision chain |
+| `HORIZON_V2_LEGACY_FALLBACK_ENABLED` | `true` | Observable legacy fallback on V2 failure |
+| `HORIZON_V2_USE_ROUTING` | `true` | Use content routing to choose the ranking policy |
+| `HORIZON_V2_MAX_OVERLAP_RATIO` | `0.3` | Final V2 overlap limit |
+| `HORIZON_V2_MAX_DUPLICATE_TOPIC` | `2` | Per-topic selection limit |
+| `HORIZON_V2_MAX_DUPLICATE_SPEAKER` | `2` | Per-speaker selection limit |
+| `HORIZON_V2_MAX_DUPLICATE_STORY_PHASE` | `2` | Per-story-phase selection limit |
+| `HORIZON_V2_MIN_GAP_SECONDS` | `0.0` | Optional gap between selected clips |
+| `HORIZON_V2_MAX_CANDIDATES_TOTAL` | `100` | Candidate pool cost cap |
+| `HORIZON_V2_MAX_CANDIDATES_PER_STRATEGY` | `20` | Per-strategy cost cap |
+| `HORIZON_V2_MAX_REFINEMENT_EXTENSION_SECONDS` | `3.0` | Refinement extension cap |
+| `HORIZON_V2_MAX_SENTENCE_EXTENSION_SECONDS` | `8.0` | Complete the sentence containing an original boundary |
+| `HORIZON_LLM_API_KEY` / `_BASE_URL` / `_MODEL` | empty | Optional semantic direction |
+| `HORIZON_TELEMETRY_ENABLED` | `true` | Prometheus/OTEL plumbing |
+| `HORIZON_OTEL_SERVICE_NAME` | `reeliq` | Telemetry service name |
+
+Without LLM credentials, natural-language direction uses deterministic
+transcript keyword matching and the UI says so. It is not semantic
+understanding.
+
+V2 selection is opt-in. When enabled, production clip records are derived
+from persisted candidate generation, evaluation, ranking, portfolio
+selection, and boundary refinement layers. A `decision_trace` graph layer
+links each production clip back to those decisions and to its render output.
+If V2 fails and fallback is enabled, the result and job config report the
+failure stage/code and the legacy detector produces the clips. V2 is not
+claimed to be production-ready until human relevance review is complete.
 
 ---
 
-## Downstream Integration
+## API surface
 
-```python
-# transcription_engine consumes:
-media.local_audio_path   # 16kHz mono WAV, ready for Whisper
+All routes are under `/api/v1`.
 
-# scene_analysis_engine consumes:
-media.local_video_path   # normalised H.264 MP4
-media.fps                # accurate frame rate
-media.duration_seconds
+| Method | Route | Purpose |
+|---|---|---|
+| `POST` | `/jobs/upload` | Multipart upload + start processing |
+| `POST` | `/jobs` | Submit YouTube URL or local path |
+| `GET` | `/jobs` | List projects (`include_archived=true` optional) |
+| `GET` | `/jobs/{id}` | Live status, stages, progress, clip summary |
+| `GET` | `/jobs/{id}/source` | Source preview (HTTP Range) |
+| `GET` | `/jobs/{id}/thumbnail` | Source thumbnail |
+| `GET` | `/jobs/{id}/transcript` | Transcript segments |
+| `GET` | `/jobs/{id}/download` | ZIP of ready clips + manifest |
+| `POST` | `/jobs/{id}/retry` | Retry a failed/cancelled job |
+| `DELETE` | `/jobs/{id}` | Cancel an active job |
+| `POST` | `/jobs/{id}/archive` | Hide a finished project (non-destructive) |
+| `POST` | `/jobs/{id}/unarchive` | Restore an archived project |
+| `GET` | `/jobs/{id}/clips` | Clips for a project |
+| `GET` | `/clips/{id}` | Clip detail |
+| `PATCH` | `/clips/{id}` | Edit trim, title, captions, profile |
+| `POST` | `/clips/{id}/render` | Re-render from current edits |
+| `GET` | `/clips/{id}/media` | Preview rendered MP4 (HTTP Range) |
+| `GET` | `/clips/{id}/download` | Download rendered MP4 |
+| `GET` | `/capabilities` | Implemented profiles/styles/limits |
+| `GET` | `/health` | Health and runtime summary |
 
-# clip_detection_engine consumes:
-media.to_pipeline_dict()  # full serialised contract
+Interactive docs: <http://127.0.0.1:8000/api/docs>.
 
-# export_engine consumes:
-media.local_video_path
-media.video.resolution
-media.video.codec
+---
+
+## Tests
+
+```bash
+.\.venv\Scripts\python.exe -m pytest -q
+```
+
+Tests are isolated by the root `conftest.py`: they use a temporary storage
+directory and SQLite database, force Celery mode with an in-memory broker, and
+suppress real pipeline dispatch. They never touch `data/reeliq` or download
+external media.
+
+Frontend production build check:
+
+```bash
+cd frontend
+npm run build
 ```
 
 ---
 
-## Design Decisions
+## Architecture
 
-**Why not async?**
-The bottleneck is yt-dlp and FFmpeg — both are subprocess-based and I/O-bound. Python's `subprocess.run` with `timeout` is deterministic and easier to debug than `asyncio.create_subprocess_exec`. Async will be added as an opt-in mode in Phase 2 (batch processing).
+```
+api/                     FastAPI app, routers, schemas, services, tests
+frontend/                React 18 + Vite single-page app
+infrastructure/          Config, SQLAlchemy models/repository, job tracker,
+                         storage, cache, observability
+orchestration/           Celery app, queues, local pipeline runner, tasks
+services/
+  video_acquisition/     URL validation, yt-dlp, ffprobe, normalisation
+  transcription_engine/  faster-whisper, transcript caching
+  clip_detection_engine/ Candidate scoring and selection
+  video_rendering_engine/FFmpeg composition, captions, platform profiles
+  export_engine/         Artifact export and manifests
+docker/                  Multi-stage image (frontend + Python)
+```
 
-**Why atomic staging for downloads?**
-Partial files in the output directory break downstream modules. Staging in `.stage_<id>/` ensures the output directory only ever contains complete files.
+The local runner and the Celery tasks call the same stage functions, so local
+mode is not a mock or a separate simplified implementation.
 
-**Why re-probe after normalisation?**
-FFmpeg may adjust FPS or bitrate slightly during transcoding. Re-probing ensures the MediaObject reflects actual file properties.
+---
 
-**Why WAV (not AAC) for audio extraction?**
-faster-whisper and most ASR models prefer uncompressed 16kHz mono WAV. Avoiding lossy decode → encode preserves speech quality.
+## Honest limitations
+
+- **No authentication or multi-tenancy.** Anyone who can reach the server can
+  view, edit, archive, or download every project. Do not expose it to the
+  public internet as-is.
+- **Single-tenant local storage.** Uploads and renders live on the host; there
+  is no object storage or per-user isolation.
+- **Direction is keyword-based by default.** LLM configuration is optional; the
+  product does not pretend to understand semantics without it.
+- **YouTube imports depend on yt-dlp and the source.** The runtime also needs
+  `yt-dlp-ejs` (installed by `yt-dlp[default]`) and Node.js 22+ or Deno on
+  `PATH` for YouTube's JavaScript challenges. ReelIQ does not use cookies or
+  account credentials and does not bypass access controls. Private,
+  age-restricted, region-locked, or removed videos fail honestly. HTTP 403
+  access denial is never retried automatically. Downloading may be subject to
+  the source platform's terms.
+- **CPU rendering.** Clips render with FFmpeg on the host; long sources and
+  multiple clips take time. Local concurrency is 1 by default.
+- **First-run model download.** faster-whisper needs the `base` model; without
+  network access the transcription stage fails with a clear error.
+- **No payments, teams, scheduling, or publishing integrations.** Export is a
+  download; ReelIQ does not post to social platforms.
+- **Compose stack unverified here.** The Docker daemon was unavailable, so the
+  Compose path is documented but not runtime-tested in this environment.
+
+---
+
+## Troubleshooting
+
+| Symptom | Fix |
+|---|---|
+| UI shows a blank page / 404 | Build the frontend (`cd frontend && npm run build`) and restart the API |
+| `ffmpeg` not found | Install FFmpeg and ensure `ffmpeg`/`ffprobe` are on `PATH` |
+| YouTube import says the runtime is incomplete | Install Node.js 22+ (or Deno), keep `yt-dlp[default]` current, and restart the API so the capability check reruns |
+| Transcription fails on first run | Allow the Whisper `base` model download, or pre-populate the cache |
+| Port 8000 in use | `python run_api.py --port 8001` |
+| Job stuck after a crash | Restart the server; dispatched local jobs resume if the source exists |
+| Docker build fails | Confirm Docker Desktop is running and the daemon is reachable |
+
+---
+
+ReelIQ is part of the Studio Horizon media tooling family.

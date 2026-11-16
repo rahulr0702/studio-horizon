@@ -68,6 +68,7 @@ def acquire_from_youtube(
     config: AcquisitionConfig = default_config,
     tracker: TempFileTracker = default_tracker,
     extract_audio: bool = True,
+    video_id: Optional[str] = None,
 ) -> MediaObject:
     """
     Full acquisition pipeline for a YouTube URL.
@@ -93,7 +94,7 @@ def acquire_from_youtube(
         MediaObject with status=READY on success, status=FAILED on error.
         Never raises.
     """
-    video_id = str(uuid.uuid4())
+    video_id = video_id or str(uuid.uuid4())
     start_time = time.monotonic()
     stage_times: dict[str, float] = {}
 
@@ -117,6 +118,7 @@ def acquire_from_youtube(
             source_url=url,
             source_type=SourceType.YOUTUBE,
             error=url_result.error or "Invalid URL",
+            error_code="invalid_url",
         )
 
     normalised_url = url_result.normalised_url or url
@@ -146,6 +148,8 @@ def acquire_from_youtube(
             source_url=normalised_url,
             source_type=SourceType.YOUTUBE,
             error=download_result.error or "Download failed",
+            error_code=download_result.error_code or "download_failed",
+            error_recoverable=download_result.retryable,
         )
 
     raw_video_path = download_result.video_path
@@ -165,6 +169,7 @@ def acquire_from_youtube(
             source_url=normalised_url,
             source_type=SourceType.YOUTUBE,
             error=validation.error or "Media integrity check failed",
+            error_code="media_integrity_failed",
         )
 
     # ── Stage 4: Metadata Extraction ───────────────────────────────────────────
@@ -185,6 +190,7 @@ def acquire_from_youtube(
             source_url=normalised_url,
             source_type=SourceType.YOUTUBE,
             error=str(exc),
+            error_code="metadata_extraction_failed",
         )
     else:
         stage_times["metadata_ms"] = (time.monotonic() - t0) * 1000
@@ -212,6 +218,7 @@ def acquire_from_youtube(
             source_url=normalised_url,
             source_type=SourceType.YOUTUBE,
             error=str(exc),
+            error_code="normalization_failed",
         )
     else:
         stage_times["normalise_ms"] = (time.monotonic() - t0) * 1000
@@ -319,6 +326,7 @@ def acquire_from_local(
     title: Optional[str] = None,
     config: AcquisitionConfig = default_config,
     extract_audio: bool = True,
+    video_id: Optional[str] = None,
 ) -> MediaObject:
     """
     Acquisition pipeline for a locally-uploaded file.
@@ -335,7 +343,7 @@ def acquire_from_local(
         MediaObject with status=READY on success, status=FAILED on error.
         Never raises.
     """
-    video_id = str(uuid.uuid4())
+    video_id = video_id or str(uuid.uuid4())
     start_time = time.monotonic()
     stage_times: dict[str, float] = {}
 
@@ -351,6 +359,7 @@ def acquire_from_local(
             video_id=video_id,
             source_type=SourceType.LOCAL,
             error=f"File not found: {file_path}",
+            error_code="source_not_found",
         )
 
     if not file_path.is_absolute():
@@ -367,6 +376,7 @@ def acquire_from_local(
             video_id=video_id,
             source_type=SourceType.LOCAL,
             error=validation.error or "Media validation failed",
+            error_code="media_integrity_failed",
         )
 
     # Metadata
@@ -381,6 +391,7 @@ def acquire_from_local(
             video_id=video_id,
             source_type=SourceType.LOCAL,
             error=str(exc),
+            error_code="metadata_extraction_failed",
         )
     else:
         stage_times["metadata_ms"] = (time.monotonic() - t0) * 1000
@@ -397,6 +408,7 @@ def acquire_from_local(
             video_id=video_id,
             source_type=SourceType.LOCAL,
             error=str(exc),
+            error_code="normalization_failed",
         )
     else:
         stage_times["normalise_ms"] = (time.monotonic() - t0) * 1000
@@ -486,6 +498,8 @@ def _failed_media_object(
     source_type: SourceType,
     error: str,
     source_url: Optional[str] = None,
+    error_code: Optional[str] = None,
+    error_recoverable: bool = False,
 ) -> MediaObject:
     """Construct a minimal FAILED MediaObject for error propagation."""
     return MediaObject(
@@ -502,6 +516,8 @@ def _failed_media_object(
         local_video_path=str(Path("failed_media.mp4").resolve()),  # placeholder; status=FAILED means don't use
         status=MediaStatus.FAILED,
         error_message=error,
+        error_code=error_code,
+        error_recoverable=error_recoverable,
     )
 
 

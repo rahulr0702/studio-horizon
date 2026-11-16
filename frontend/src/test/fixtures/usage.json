@@ -1,0 +1,23 @@
+{
+  "plan": {"key": "free", "name": "Free", "limits_enforced": false, "limits_confirmed": false},
+  "period": {"type": "calendar_month", "timezone": "UTC", "key": "2026-11",
+             "start": "2026-11-01T00:00:00Z", "end": "2026-12-01T00:00:00Z"},
+  "current_period": {
+    "job_completed": {"quantity": 1.0, "unit": "job", "event_count": 1},
+    "source_seconds_processed": {"quantity": 1834.6, "unit": "second", "event_count": 1},
+    "clip_rendered": {"quantity": 3.0, "unit": "clip", "event_count": 3},
+    "upload_bytes": {"quantity": 5242880.0, "unit": "byte", "event_count": 1}
+  },
+  "all_time": {
+    "job_completed": {"quantity": 2.0, "unit": "job", "event_count": 2},
+    "source_seconds_processed": {"quantity": 5434.6, "unit": "second", "event_count": 2},
+    "clip_rendered": {"quantity": 7.0, "unit": "clip", "event_count": 7},
+    "upload_bytes": {"quantity": 1610612736.0, "unit": "byte", "event_count": 2}
+  },
+  "generated_at": "2026-11-12T20:41:18.246446Z",
+  "notes": [
+    "Plan limits are not enforced; usage is recorded for information only.",
+    "Usage is recorded from the moment usage tracking was introduced; earlier activity is not reconstructed.",
+    "Only successful outcomes count: failed or cancelled jobs and failed renders are never recorded."
+  ]
+}

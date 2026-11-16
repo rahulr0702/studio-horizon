@@ -1,13 +1,13 @@
 """
 run_api.py
 
-FastAPI server entrypoint for STUDIO-Horizon.
+FastAPI server entrypoint for ReelIQ by Studio Horizon.
 
 Starts the ASGI server using uvicorn with configuration from
 the canonical InfrastructureConfig.
 
 Usage:
-    # Default (0.0.0.0:8000)
+    # Default (127.0.0.1:8000; local-only, no authentication)
     python run_api.py
 
     # Custom host/port
@@ -28,13 +28,13 @@ import sys
 
 def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(
-        description="STUDIO-Horizon FastAPI server",
+        description="ReelIQ by Studio Horizon API server",
     )
     parser.add_argument(
         "--host",
         type=str,
         default=None,
-        help="Bind address (default: HORIZON_API_HOST or 0.0.0.0)",
+        help="Bind address (default: HORIZON_API_HOST or 127.0.0.1)",
     )
     parser.add_argument(
         "--port",

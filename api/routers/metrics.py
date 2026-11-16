@@ -6,12 +6,16 @@ Prometheus metrics exposition endpoint for the STUDIO-Horizon API.
 Exposes:
   GET /api/v1/metrics — Prometheus text-format metrics
 
-No authentication required (metrics are read-only system data).
+Access: ``Authorization: Bearer $HORIZON_METRICS_TOKEN`` (Prometheus) or a
+signed-in administrator. Metrics reveal operational detail, so they are not
+public.
 """
 
 from __future__ import annotations
 
-from fastapi import APIRouter, Response
+from fastapi import APIRouter, Depends, Response
+
+from api.dependencies.auth import require_metrics_access
 from fastapi.responses import PlainTextResponse
 
 from infrastructure.observability.metrics_registry import generate_latest
@@ -24,6 +28,7 @@ metrics_router = v1_router(tags=["Metrics"])
 @metrics_router.get(
     "/metrics",
     summary="Prometheus metrics in exposition format",
+    dependencies=[Depends(require_metrics_access)],
     responses={
         200: {
             "description": "Prometheus text-format metrics",

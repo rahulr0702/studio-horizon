@@ -13,6 +13,8 @@ Future:
 
 from __future__ import annotations
 
+from pathlib import Path
+
 from abc import ABC, abstractmethod
 from typing import Any, Optional
 
@@ -128,12 +130,20 @@ class CropFilter(FilterNode):
         )
 
 
+# The same OFL font files the browser preview loads (assets/fonts).
+BUNDLED_FONTS_DIR = Path(__file__).resolve().parents[3] / "assets" / "fonts"
+
+
 class SubtitlesFilter(FilterNode):
     """
     Burn subtitles into the video stream.
 
     Supports ASS subtitle files (best quality, full styling).
     Also supports SRT for basic subtitle burning.
+
+    FFmpeg's filter parser uses ``:`` and ``\\`` as syntax. Subtitle files
+    frequently live on Windows paths (``C:\\...``), so the path is normalised
+    to forward slashes and filter-special characters are escaped.
     """
 
     def __init__(
@@ -141,8 +151,11 @@ class SubtitlesFilter(FilterNode):
         subtitle_path: str,
         original_size: Optional[str] = None,
         force_style: Optional[str] = None,
+        fontsdir: Optional[str] = str(BUNDLED_FONTS_DIR),
     ) -> None:
         params: dict[str, Any] = {}
+        if fontsdir:
+            params["fontsdir"] = fontsdir
         params["f"] = "subtitles"
         params["filename"] = subtitle_path
         if original_size:
@@ -152,12 +165,13 @@ class SubtitlesFilter(FilterNode):
         super().__init__("subtitles", **params)
 
     def to_ffmpeg_string(self) -> str:
-        # subtitles=path:original_size=...:force_style=...
-        parts = [f"subtitles={self.params['filename']}"]
+        parts = [f"subtitles={_format_filter_path(self.params['filename'])}"]
         if "original_size" in self.params:
             parts.append(f":original_size={self.params['original_size']}")
         if "force_style" in self.params:
-            parts.append(f":force_style={self.params['force_style']}")
+            parts.append(f":force_style='{self.params['force_style']}'")
+        if "fontsdir" in self.params:
+            parts.append(f":fontsdir={_format_filter_path(self.params['fontsdir'])}")
         return "".join(parts)
 
 
@@ -301,6 +315,41 @@ class NullFilter(FilterNode):
         return "null"
 
 
+def _format_filter_path(path: str) -> str:
+    """Format a filesystem path for FFmpeg's filter option parser.
+
+    Simple relative filenames (``subs.ass``) are emitted verbatim so they stay
+    readable and match FFmpeg's usual examples. Paths containing spaces,
+    drive letters, separators, or other filter-special characters are
+    normalised to forward slashes, escaped, and single-quoted.
+    """
+    raw = str(path)
+    normalised = raw.replace("\\", "/")
+    needs_quoting = any(
+        char in raw for char in ("\\", ":", "'", ",", "[", "]", ";", " ")
+    )
+    if not needs_quoting:
+        return normalised
+    for char in (":", "'", ",", "[", "]", ";"):
+        normalised = normalised.replace(char, "\\" + char)
+    return f"'{normalised}'"
+
+
+class RawFilter(FilterNode):
+    """A literal filter chain with its own [labels] (e.g. split/overlay)."""
+
+    def __init__(self, chain: str) -> None:
+        super().__init__("raw")
+        self.chain = chain
+
+    def to_ffmpeg_string(self) -> str:
+        return self.chain
+
+    @property
+    def filter_ref(self) -> str:
+        return self.chain
+
+
 class FilterGraph:
     """
     Composable filter graph that compiles to an FFmpeg filter_complex string.
@@ -358,7 +407,7 @@ class FilterGraph:
             ScaleFilter(
                 width=target_width,
                 height=target_height,
-                force_aspect="decrease",
+                force_aspect="increase",
             ).set_output(scale_out),
         )
 
@@ -367,8 +416,8 @@ class FilterGraph:
             CropFilter(
                 width=target_width,
                 height=target_height,
-                x=f"({target_width}-iw)/2",
-                y=f"({target_height}-ih)/2",
+                x="(iw-ow)/2",  # centred: (input - output) / 2
+                y="(ih-oh)/2",
             ).set_input(scale_out).set_output(crop_out),
         )
 

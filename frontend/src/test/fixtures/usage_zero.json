@@ -1,0 +1,19 @@
+{
+  "plan": {"key": "free", "name": "Free", "limits_enforced": false, "limits_confirmed": false},
+  "period": {"type": "calendar_month", "timezone": "UTC", "key": "2026-11",
+             "start": "2026-11-01T00:00:00Z", "end": "2026-12-01T00:00:00Z"},
+  "current_period": {
+    "job_completed": {"quantity": 0.0, "unit": "job", "event_count": 0},
+    "source_seconds_processed": {"quantity": 0.0, "unit": "second", "event_count": 0},
+    "clip_rendered": {"quantity": 0.0, "unit": "clip", "event_count": 0},
+    "upload_bytes": {"quantity": 0.0, "unit": "byte", "event_count": 0}
+  },
+  "all_time": {
+    "job_completed": {"quantity": 0.0, "unit": "job", "event_count": 0},
+    "source_seconds_processed": {"quantity": 0.0, "unit": "second", "event_count": 0},
+    "clip_rendered": {"quantity": 0.0, "unit": "clip", "event_count": 0},
+    "upload_bytes": {"quantity": 0.0, "unit": "byte", "event_count": 0}
+  },
+  "generated_at": "2026-11-12T20:41:18.246446Z",
+  "notes": ["Plan limits are not enforced; usage is recorded for information only."]
+}

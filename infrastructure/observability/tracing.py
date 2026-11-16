@@ -46,7 +46,7 @@ _tracer_lock = threading.Lock()
 _tracer_instance: Any = None
 
 
-def get_tracer(service_name: str = "studio-horizon") -> Any:
+def get_tracer(service_name: str = "reeliq") -> Any:
     """
     Return the application tracer instance.
 
@@ -70,7 +70,7 @@ def get_tracer(service_name: str = "studio-horizon") -> Any:
 
 
 def init_tracing(
-    service_name: str = "studio-horizon",
+    service_name: str = "reeliq",
     otlp_endpoint: str | None = None,
 ) -> Any:
     """

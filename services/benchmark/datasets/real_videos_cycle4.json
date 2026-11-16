@@ -1,0 +1,188 @@
+{
+  "name": "real_videos_cycle4",
+  "description": "Real videos available on this machine, processed only locally on the isolated stack. Sources are referenced by their normalised media hash under data/reeliq/media; the videos themselves are not part of the repository.",
+  "permission": "Videos the owner already processed in their own local ReelIQ instance. Local evaluation only; nothing is redistributed. Owner to confirm before any of them is used outside this machine.",
+  "annotator": "Reference moments were chosen by Claude (AI) from the transcripts in cycle 4. They are provisional, not human ground truth; the owner should review and replace them.",
+  "videos": [
+    {
+      "label": "explainer_100s",
+      "category": "speech",
+      "subtype": "product explainer narration (synthetic voice)",
+      "source": "09a8a86df6de49a8bf2429bb061c96f6_normalised.mp4",
+      "duration_s": 100,
+      "note": "A cut of the 207 s fixture: the audio itself starts mid-sentence ('...interview might contain').",
+      "reference_moments": [
+        {
+          "range": [
+            0.0,
+            17.9
+          ],
+          "why": "the goal: remove the blank-timeline problem"
+        },
+        {
+          "range": [
+            19.0,
+            41.4
+          ],
+          "why": "second idea: context, with its payoff (cut too tight / too loose)"
+        },
+        {
+          "range": [
+            53.3,
+            80.4
+          ],
+          "why": "third idea: honesty, with its examples"
+        },
+        {
+          "range": [
+            81.4,
+            99.9
+          ],
+          "why": "practical example: set-up and payoff"
+        }
+      ]
+    },
+    {
+      "label": "creative_work_207s",
+      "category": "speech",
+      "subtype": "explainer narration (synthetic voice), full version",
+      "source": "68b7a7fe9efe4aaa88a56eea7088c31b_normalised.mp4",
+      "duration_s": 207,
+      "reference_moments": []
+    },
+    {
+      "label": "vlog_547s",
+      "category": "speech",
+      "subtype": "talking-head personal vlog / essay, one speaker",
+      "source": "ac88a80555f908ada4118c0bef6e699bc0581e421b59ee9cb62c6d2632334604_normalised.mp4",
+      "duration_s": 547,
+      "reference_moments": [
+        {
+          "range": [
+            126.1,
+            145.3
+          ],
+          "why": "'the world is stuck behind glass' -> built for tactile feedback"
+        },
+        {
+          "range": [
+            176.0,
+            228.4
+          ],
+          "why": "unlimited information feels like a monsoon; pre-internet things give the mind a break"
+        },
+        {
+          "range": [
+            311.1,
+            346.2
+          ],
+          "why": "1970s Corvette manual teaches the engine; a 2016 manual is legal jargon"
+        },
+        {
+          "range": [
+            389.6,
+            432.0
+          ],
+          "why": "streaming adds ads and removes titles; a record or DVD you own stays"
+        },
+        {
+          "range": [
+            495.4,
+            527.0
+          ],
+          "why": "why we like things older than our own memories"
+        }
+      ]
+    },
+    {
+      "label": "chant_60s",
+      "category": "music",
+      "subtype": "football crowd chant with sponsor outro",
+      "source": "99d0d64cf9604b57a0cb4c7420f1b721_normalised.mp4",
+      "duration_s": 60,
+      "reference_moments": [
+        {
+          "range": [
+            2.9,
+            14.1
+          ],
+          "why": "the chant's chorus, sung three times"
+        },
+        {
+          "range": [
+            14.8,
+            29.2
+          ],
+          "why": "verse of the chant"
+        }
+      ]
+    },
+    {
+      "label": "music_rick_213s",
+      "category": "music",
+      "subtype": "pop music video",
+      "source": "17bdc5f03ccf4aaa8688976d2402a61a_normalised.mp4",
+      "duration_s": 213,
+      "reference_moments": [
+        {
+          "range": [
+            18.9,
+            42.6
+          ],
+          "why": "first verse"
+        },
+        {
+          "range": [
+            34.4,
+            59.1
+          ],
+          "why": "pre-chorus into the first chorus"
+        },
+        {
+          "range": [
+            177.8,
+            198.9
+          ],
+          "why": "one chorus from the final run"
+        }
+      ]
+    },
+    {
+      "label": "music_wham_278s",
+      "category": "music",
+      "subtype": "pop music video",
+      "source": "c567fedce99ed29e270de42b0ac13ebf3f4238e1b7b4a2a9b5292be8a2d2e3d3_normalised.mp4",
+      "duration_s": 278,
+      "reference_moments": [
+        {
+          "range": [
+            18.6,
+            34.1
+          ],
+          "why": "first chorus"
+        },
+        {
+          "range": [
+            71.9,
+            86.7
+          ],
+          "why": "the verse (distinct lyrics)"
+        },
+        {
+          "range": [
+            107.5,
+            124.7
+          ],
+          "why": "a complete later chorus"
+        }
+      ]
+    }
+  ],
+  "missing_categories": [
+    "podcast (real, multi-voice)",
+    "interview",
+    "educational lecture (real speaker)",
+    "screen recording",
+    "multi-speaker conversation"
+  ]
+}

@@ -13,7 +13,8 @@ This is the entrypoint task for the pipeline. It:
   7. Registers all artifacts
   8. Triggers the next pipeline stage
 
-Retry-safe: On retry, checks if artifacts already exist via cache/fingerprint.
+Retry-safe: a YouTube job that already downloaded and registered its media
+reuses those files instead of downloading again (``_reuse_download``).
 """
 
 from __future__ import annotations
@@ -28,6 +29,7 @@ from celery import shared_task
 from infrastructure.config import default_infra_config as cfg
 from infrastructure.fingerprint.media_fingerprinter import default_fingerprinter
 from infrastructure.lifecycle.job_tracker import default_job_tracker
+from infrastructure.observability.storage_logger import default_storage_logger
 from infrastructure.storage.artifact_manager import default_artifact_manager
 from services.video_acquisition.entrypoint import acquire_from_youtube, acquire_from_local
 
@@ -75,7 +77,10 @@ def acquire_media(
     default_job_tracker.transition(video_id, "downloading")
 
     try:
-        if source_type == "youtube" and source_url:
+        reused = _reuse_download(video_id, extract_audio) if source_type == "youtube" else None
+        if reused is not None:
+            media = reused
+        elif source_type == "youtube" and source_url:
             media = acquire_from_youtube(
                 url=source_url,
                 extract_audio=extract_audio,
@@ -222,6 +227,43 @@ def _job_config(video_id: str) -> dict[str, Any]:
         return data if isinstance(data, dict) else {}
     except (TypeError, ValueError):
         return {}
+
+
+def _reuse_download(video_id: str, extract_audio: bool) -> Any | None:
+    """The media this job already downloaded, if it is still intact.
+
+    Cycle 5: a retry after a worker died downloaded the YouTube video again and
+    failed on HTTP 403 with the file on disk. Artifacts are registered only after
+    a successful acquisition, so a registered file whose size still matches is a
+    complete download. normalization's master.mp4 is excluded: normalising it
+    again would read and write the same file.
+    """
+    from infrastructure.database.repository import default_repository
+    from infrastructure.storage.path_resolver import default_resolver
+    from orchestration.tasks.media_context import build_job_media
+
+    job = default_repository.get_job(video_id)
+    if job is None or not float(job.duration_seconds or 0) > 0:
+        return None
+    normalised_output = default_resolver.resolve("normalized_video", video_id, "master.mp4")
+    files: dict[str, Path] = {}
+    for record in default_repository.get_artifacts(video_id):
+        path = Path(record.file_path)
+        if record.artifact_type == "normalized_video" and path == normalised_output:
+            continue
+        if path.is_file() and path.stat().st_size == record.file_size_bytes:
+            files[record.artifact_type] = path
+    if "normalized_video" not in files or (extract_audio and "audio" not in files):
+        return None
+    audio = files.get("audio")
+    media = build_job_media(video_id, str(files["normalized_video"]), str(audio) if audio else None)
+    default_storage_logger.info(
+        "Reusing downloaded media; not downloading again",
+        video_id=video_id,
+        video_path=str(files["normalized_video"]),
+        stage="acquisition",
+    )
+    return media
 
 
 def _source_dimensions(media: Any) -> tuple[int | None, int | None]:

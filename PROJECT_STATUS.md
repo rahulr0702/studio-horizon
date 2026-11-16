@@ -45,11 +45,20 @@ Full evidence: `docs/VIDEO_INTELLIGENCE_EVALUATION.md` §11 (14 videos) and §12
 * Before deploying, the 4 orphaned run-2 test jobs were *cancelled* through the
   API, so they would not be auto-retried.
 
+**Committed** as `492455f` on branch `cycle-5`, after a full diff review: no
+secrets, no temporary files, docs kept. Not pushed. `build_docker.bat` and
+`fix_docker.bat` are debugging leftovers and were left out (untracked).
+
+**Downloaded-media reuse (cycle 6 prerequisite): fixed and verified.**
+`acquisition._reuse_download`: a YouTube retry reuses the media this job
+already downloaded and registered, when its size still matches. Normalisation's
+`master.mp4` is never fed back in. On the real stack, the job that failed with
+HTTP 403 was retried: "Reusing downloaded media; not downloading again", then
+completed with 5/5 clips. Uncommitted.
+
 **Found, not fixed:**
-* **Retries re-download from YouTube**: `orchestration/recovery/artifact_reuse.py`
-  is dead code. The reconciler's automatic retry of the SIGKILL test job failed
-  with HTTP 403 although the media was on disk. Fix first in cycle 6
-  (`docs/CYCLE6_PLAN.md` §7).
+* `orchestration/recovery/artifact_reuse.py` is still dead code (unused). Remove
+  or wire it up later.
 * **Selection quality (the main product gap)**:
   * calls to action rank #1 (sociology, ielts, qprompt);
   * 37 % of speech clips are under 15 s, and 5 of 12 #1 clips are fragments;

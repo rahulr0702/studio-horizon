@@ -195,9 +195,8 @@ the local pipeline.
 
 ## 7. Close-out items carried from cycle 5 (reliability first)
 
-1. **Retries re-download from YouTube.** `orchestration/recovery/artifact_reuse.py` is dead
-   code; acquisition never reuses the downloaded media. The reconciler's automatic retry
-   failed on HTTP 403 even though the file was on disk. Fix before M0.
+1. ~~Retries re-download from YouTube.~~ **Fixed 2026-11-16** (`acquisition._reuse_download`).
+   Verified: the HTTP-403 job completed on retry without contacting YouTube.
 2. No loudness normalisation on export (−6.8 to −30.8 LUFS).
 3. Rendering is the throughput bottleneck: 82–294 s per clip; profile it.
 4. yt-dlp has no JavaScript runtime, and YouTube rate limits (429).
